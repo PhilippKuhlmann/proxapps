@@ -1,133 +1,181 @@
 # PK95 ProxApps
 
-Weboberfläche im DokuVault-Design, mit der du Apps per Klick als **Debian-LXC** auf deinem
-**Proxmox VE** (Einzelserver oder Cluster) ausrollst. Jede App bringt empfohlene Ressourcen mit, die du
-anpassen kannst. VMID und IP legst du selbst fest oder lässt sie vorschlagen.
+PK95 ProxApps rollt Apps per Klick als **Debian-LXC** auf deinem **Proxmox VE** aus, auf einem
+Einzelserver oder im Cluster. Gedacht ist es für Homelab und kleine Firmennetze: Nextcloud, Vaultwarden,
+Paperless-ngx & Co. laufen danach je in einem eigenen Container und werden zentral aktualisiert.
 
-**Stack:** Laravel 13, Livewire 4, Tailwind 4, SQLite, Queue-Worker. Alles steckt in einem
-Docker-Container mit nginx, php-fpm und den Workern unter supervisord.
+Teil von PK95 – läuft eigenständig oder unter [PK95 Core](https://github.com/PhilippKuhlmann/pk95core).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/overview-dark.png">
+  <img alt="PK95 ProxApps: Übersicht mit Proxmox-Verbindung, letzten Deployments und App-Katalog" src="docs/screenshots/overview-light.png">
+</picture>
 
 ## Funktionen
 
-- **Proxmox-Verbindungen** per API-Token. Das TLS-Zertifikat wird nach Bestätigung des Fingerabdrucks
-  festgepinnt (Public-Key-Pin, vor dem ersten gesendeten Byte geprüft). Optional gibt es einen
-  **Ressourcenpool**, auf den sich die Schreibrechte des Tokens beschränken lassen.
-- **App-Katalog** (`catalog/<id>/app.yaml` + `install.sh`). Mitgeliefert wird **AdGuard Home**,
-  vollständig unbeaufsichtigt eingerichtet: Admin-Konto und Ports sind gesetzt, kein Einrichtungsassistent.
-- **Deploy-Formular**:
-  - wählt Node, Speicher, Debian-Vorlage (fehlt sie, wird sie automatisch geladen) und Bridge/VLAN;
-  - zeigt die empfohlenen Ressourcen mit Hinweis an und lässt sie zurücksetzen;
-  - prüft VMID und IP live gegen alle Gäste-Konfigurationen und per Ping.
-- **IP → VMID**: Das Standardmuster `{o3}{o4:03}` macht aus `10.10.250.55` die VMID `250055` und aus
-  `10.10.240.40` die `240040`. Es ist unter *Einstellungen* oder pro Netzwerkprofil änderbar.
-  - Platzhalter: `{vlan}`, `{o1}`…`{o4}`, `{o4:03}` (mit führenden Nullen).
-- **Netzwerkprofile** (Bridge, VLAN, Netz, Gateway, DNS, Suchdomain, IP-Pool) schlagen die nächste freie
-  IP vor.
-- **Live-Protokoll** jedes Deployments mit Schritt-Anzeige: Prüfungen → Vorlage → Anlegen → Start →
-  SSH → Grundsystem → App → Funktionsprüfung.
-- **Ergebnisseite** mit Zugangs-URL, Benutzer und Passwort (nur auf Klick sichtbar). Dazu
-  Start/Stopp/Neustart/Entfernen des Containers und „Erneut ausrollen“.
+- **App-Katalog** mit 12 Apps, unbeaufsichtigt eingerichtet: AdGuard Home, authentik, BookStack,
+  Forgejo, Immich, Jellyfin, Nextcloud AIO, Node-RED, Paperless-ngx, RustDesk Server, Stirling-PDF und
+  Vaultwarden. Admin-Konto und Ports sind gesetzt, kein Einrichtungsassistent.
+- **Deploy-Formular**: Node, Speicher, Debian-Vorlage (wird bei Bedarf geladen) und Bridge/VLAN
+  wählen. Empfohlene Ressourcen sind vorbelegt und anpassbar. VMID und IP werden live gegen alle Gäste
+  und per Ping geprüft.
+- **IP → VMID**: Das Muster `{o3}{o4:03}` macht aus `192.0.2.55` die VMID `2055`. Es ist unter
+  **Einstellungen** oder pro Netzwerkprofil änderbar (Platzhalter `{vlan}`, `{o1}`…`{o4}`, `{o4:03}`).
+- **Netzwerkprofile** (Bridge, VLAN, Netz, Gateway, DNS, Suchdomain, IP-Pool) schlagen die nächste
+  freie IP vor.
+- **Live-Protokoll** jedes Deployments: Prüfungen → Vorlage → Anlegen → Start → SSH → Grundsystem →
+  App → Funktionsprüfung.
+- **Ergebnisseite** mit Zugangs-URL, Benutzer und Passwort (nur auf Klick sichtbar), dazu
+  Start/Stopp/Neustart/Entfernen und „Erneut ausrollen“.
+- **Zentrale Updates** für App und Debian-Pakete, mit Proxmox-Snapshot vorher und automatischem
+  Zurückrollen bei Fehlern; optional in einem nächtlichen Update-Fenster. Details:
+  [docs/updates.md](docs/updates.md).
+- **Proxmox-Verbindungen** per API-Token mit festgepinntem TLS-Fingerabdruck. Optional beschränkt ein
+  **Ressourcenpool** die Schreibrechte: [docs/proxmox-token.md](docs/proxmox-token.md).
 - **Sicherheitsnetz**: ProxApps startet, stoppt oder löscht nur Container, die den Tag `proxapps` *und*
   den erwarteten Hostnamen tragen.
+- **Eigene Apps**: ein Ordner mit `app.yaml` und `install.sh` genügt:
+  [docs/eigene-apps.md](docs/eigene-apps.md).
 
-## Zentrale Updates
+## Screenshots
 
-Unter **Updates** siehst du alle von ProxApps verwalteten Container mit:
-- installierter und neuester App-Version,
-- Anzahl ausstehender Debian-Pakete,
-- Ergebnis des letzten Updates.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/apps-dark.png">
+  <img alt="PK95 ProxApps: App-Katalog" src="docs/screenshots/apps-light.png">
+</picture>
 
-ProxApps prüft das alle 6 Stunden. Mit „Jetzt prüfen“ stößt du die Prüfung sofort an.
+*App-Katalog: jede App mit Kategorie, empfohlenen Ressourcen und Debian-Vorlage.*
 
-Ein Update läuft pro Container so ab:
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/deployments-dark.png">
+  <img alt="PK95 ProxApps: Deployments" src="docs/screenshots/deployments-light.png">
+</picture>
 
-1. **Prüfen:** Der Container läuft und trägt die ProxApps-Tags.
-2. **Snapshot** in Proxmox (`proxapps_upd_<Datum>`), wenn aktiviert.
-3. **Debian-Pakete:** `apt dist-upgrade`.
-4. **App-Update** über das `update.sh` der App. Bei AdGuard Home wird nur die Binärdatei getauscht; Einstellungen und Statistik bleiben erhalten.
-5. **Funktionsprüfung** über den Healthcheck der App.
-6. **Aufräumen:** Ältere ProxApps-Snapshots werden gelöscht. Standard: die 3 neuesten behalten; fremde Snapshots bleiben unberührt.
+*Deployments: laufende Installation mit Schritt-Anzeige und alle aktiven Apps mit IP, VMID und Domain.*
 
-Schlägt ein Schritt fehl, rollt ProxApps automatisch auf den Snapshot zurück (abschaltbar). Jeden noch
-vorhandenen Snapshot kannst du beim Deployment mit „Zurückrollen“ wiederherstellen.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/updates-dark.png">
+  <img alt="PK95 ProxApps: Updates" src="docs/screenshots/updates-light.png">
+</picture>
 
-Optional gibt es ein **Update-Fenster**, z. B. täglich um 03:00. Darin prüft ProxApps alle Container
-und aktualisiert die mit ausstehenden Updates.
+*Updates: App-Version und Debian-Pakete pro Container, Update-Fenster und Snapshot-Regeln.*
 
-Für Snapshots braucht der Token zusätzlich `VM.Snapshot` und `VM.Snapshot.Rollback`. Beides ist in der
-Rolle unten enthalten.
+## Installation über PK95 Core (empfohlen)
 
-Damit eine Katalog-App zentral aktualisiert werden kann, braucht ihre `app.yaml` diesen Block:
+1. PK95 Core installieren: ein Befehl auf dem Proxmox-Host, siehe
+   [PK95 Core → Installation](https://github.com/PhilippKuhlmann/pk95core#installation).
+2. In Core links auf **Apps** gehen, unter **Verfügbar** bei „PK95 ProxApps“ auf **Installieren**
+   klicken.
+3. Einen API-Token in Proxmox anlegen. Am sichersten mit eigenem Pool und minimalen Rechten, siehe
+   [docs/proxmox-token.md](docs/proxmox-token.md).
+4. In Core links unter **PK95 ProxApps → Proxmox-Verbindungen** auf **Neu** klicken und eintragen:
+   **Adresse** (z. B. `https://192.0.2.2:8006`), **Token-ID** (z. B. `proxapps@pve!deploy`),
+   **Token-Secret** und optional den **Ressourcenpool**. Unter **TLS-Zertifikat** „Fingerabdruck
+   festpinnen“ wählen, **Fingerabdruck abrufen**, mit dem Zertifikat in Proxmox vergleichen und
+   **Übernehmen**. Dann **Prüfen & anlegen**.
+5. Optional unter **PK95 ProxApps → Einstellungen** mit **Neues Profil** ein Netzwerkprofil anlegen
+   (Bridge, VLAN, Gateway, IP-Pool). Dann schlägt das Deploy-Formular IP und VMID vor.
+6. Unter **PK95 ProxApps → App-Katalog** bei einer App auf **Ausrollen** klicken.
+
+Core lädt das Image `ghcr.io/philippkuhlmann/pk95-proxapps`, startet den Container im Core-LXC, spricht
+über die API mit ihm und zeigt die Seiten von ProxApps (Start, App-Katalog, Deployments, Updates,
+Proxmox-Verbindungen, Einstellungen) in der Seitenleiste. Ein eigenes Konto oder eine eigene
+Anmeldung hat ProxApps unter Core nicht. Gibst du beim Ausrollen eine Subdomain an, legt Core danach den
+Eintrag in PK95 Proxy und die Überwachung in PK95 Uptime an, sofern diese Apps installiert sind.
+Updates von ProxApps selbst laufen unter **Apps** oder automatisch nach der Update-Richtlinie.
+
+Voraussetzung: Der Core-LXC erreicht die Proxmox-API (Port 8006) und per SSH (Port 22) die IPs der neuen
+Container. Eigene Ports oder eine eigene IP braucht ProxApps nicht.
+
+## Eigenständig installieren (ohne Core)
+
+ProxApps hat eine eigene Weboberfläche mit Anmeldung und läuft auch ohne Core.
+
+**Voraussetzungen**
+- Linux-Host mit Docker und Docker Compose, x86-64 (`linux/amd64`). 1–2 vCPU und 1–2 GB RAM reichen.
+- Der Host erreicht die Proxmox-API (Port 8006) und per SSH (Port 22) die IPs der neuen Container.
+- Port 8080 frei für die Weboberfläche. Normales Bridge-Netz, kein Host-Netz nötig.
+
+**`compose.yaml`**
 
 ```yaml
-updates:
-  script: update.sh                       # läuft im Container
-  installed_version: "<Befehl, der die installierte Version ausgibt>"
-  latest_version:
-    url: https://…/version.json           # ProxApps liest die neueste Version hier
-    json: version                         # Schlüssel im JSON
-```
+services:
+  proxapps:
+    image: ghcr.io/philippkuhlmann/pk95-proxapps:1.1.1
+    container_name: proxapps
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - proxapps-storage:/app/storage
+    environment:
+      APP_URL: "http://192.0.2.10:8080"   # Adresse, unter der du ProxApps aufrufst
+      TZ: Europe/Berlin
+      # Nur hinter einem Reverse-Proxy mit TLS:
+      # APP_URL: "https://proxapps.example.com"
+      # SESSION_SECURE_COOKIE: "true"
+      # TRUSTED_PROXIES: "192.0.2.1"
 
-## Installation (Docker)
+volumes:
+  proxapps-storage:
+```
 
 ```bash
-git clone <repo> /opt/proxapps && cd /opt/proxapps
-echo "APP_URL=http://<host-ip>:8080" > .env
-docker compose up -d --build
+docker compose up -d
+docker compose logs proxapps | grep Einrichtungscode
 ```
 
-Danach `http://<host-ip>:8080` öffnen. Beim ersten Aufruf legst du das Admin-Konto an.
+**Erster Start**
+1. `http://192.0.2.10:8080` öffnen. Die Seite **Ersteinrichtung** fragt nach dem einmaligen
+   Einrichtungscode aus dem Container-Log (Zeile `==> Einrichtungscode: …`) und legt das Admin-Konto
+   an. So kann niemand sonst im Netz das Konto zwischen Start und erster Anmeldung übernehmen.
+2. Unter **Proxmox-Verbindungen → Neu** die Verbindung anlegen, wie in
+   [docs/proxmox-token.md](docs/proxmox-token.md) beschrieben.
+3. Optional unter **Einstellungen** ein Netzwerkprofil anlegen, dann im **App-Katalog** ausrollen.
 
-- **Daten:** Alles Persistente liegt im Volume `proxapps-storage`: SQLite-Datenbank, Anwendungsschlüssel
-  (`app.key`, verschlüsselt Token und Passwörter) und das SSH-Schlüsselpaar des Deployers.
-  **Sichere dieses Volume.**
-- **Build-Netz:** `docker-compose.yml` baut mit `network: host`. So brechen Paket-Downloads nicht ab,
-  wenn die Uplink-MTU unter 1500 liegt (z. B. PPPoE).
-- **TLS:** Hinter einem Reverse-Proxy mit TLS zusätzlich `SESSION_SECURE_COOKIE=true` setzen.
-- **Ressourcen:** Für den Docker-Host reichen 1–2 vCPU und 1–2 GB RAM. Beim ersten Build ist mehr RAM
-  angenehmer.
+**Daten:** Alles Persistente liegt im Volume `proxapps-storage` unter `/app/storage`: SQLite-Datenbank,
+Anwendungsschlüssel (`app.key`, verschlüsselt Token-Secrets und Passwörter) und das SSH-Schlüsselpaar des
+Deployers. Ohne `app.key` sind gespeicherte Secrets nicht mehr lesbar.
 
-## Proxmox-Token mit minimalen Rechten
-
-Diese Variante beschränkt alle Schreibrechte auf einen eigenen Pool. Bestehende Gäste kann ProxApps dann
-technisch nicht verändern:
+**Update:**
 
 ```bash
-pvesh create /pools --poolid proxapps --comment "Von ProxApps ausgerollte Container"
-pveum role add ProxAppsRead    --privs "VM.Audit,Datastore.Audit,Sys.Audit,SDN.Audit,Pool.Audit"
-pveum role add ProxAppsDeploy  --privs "VM.Allocate,VM.Audit,VM.Config.CPU,VM.Config.Memory,VM.Config.Disk,VM.Config.Network,VM.Config.Options,VM.PowerMgmt,VM.Snapshot,VM.Snapshot.Rollback,Pool.Audit"
-pveum role add ProxAppsStorage --privs "Datastore.AllocateSpace,Datastore.AllocateTemplate,Datastore.Audit"
-pveum user add proxapps@pve --comment "ProxApps"
-pveum user token add proxapps@pve deploy --privsep 1      # Secret wird nur einmal angezeigt
-for t in "--users proxapps@pve" "--tokens proxapps@pve!deploy"; do
-  pveum acl modify /                      --roles ProxAppsRead    $t
-  pveum acl modify /pool/proxapps         --roles ProxAppsDeploy  $t
-  pveum acl modify /storage/local         --roles ProxAppsStorage $t   # Vorlagen-Speicher
-  pveum acl modify /storage/local-zfs     --roles ProxAppsStorage $t   # Container-Speicher
-  pveum acl modify /sdn/zones/localnetwork --roles PVESDNUser     $t   # Bridges/VLANs
-done
+docker compose pull && docker compose up -d
 ```
 
-Danach unter *Proxmox-Verbindungen* eintragen und als Ressourcenpool `proxapps` angeben.
+Vorher in `compose.yaml` den Image-Tag auf die neue Version setzen. Migrationen laufen beim Start
+automatisch.
 
-- **Tags:** Proxmox prüft Tag-Rechte nur am Pfad `/vms/<id>`. ProxApps setzt die Tags deshalb direkt
-  nach dem Anlegen, sobald der Container im Pool ist.
-- **SSH in die Container:** Neue Container bekommen den öffentlichen Deployer-Schlüssel (siehe
-  *Einstellungen*). ProxApps braucht deshalb SSH-Zugriff (Port 22) auf die IP des neuen Containers.
+**Sicherung:** das ganze Volume sichern, am besten bei gestopptem Container. Compose stellt dem
+Volume-Namen den Projektnamen voran (`docker volume ls` zeigt ihn), z. B.:
 
-## Eigene Apps hinzufügen
+```bash
+docker compose stop
+docker run --rm -v proxapps_proxapps-storage:/data -v "$PWD":/backup alpine \
+  tar czf /backup/proxapps-storage.tar.gz -C /data .
+docker compose start
+```
 
-Lege dafür `catalog/<id>/` mit drei Dateien an (Vorlage: `catalog/adguard-home/`):
+## Konfiguration
 
-| Datei | Inhalt |
-|---|---|
-| `app.yaml` | Name, Beschreibung, `resources` (cores/memory/swap/disk), `parameters` (text/password/number/boolean/select), `healthcheck.url`, `access.url`, Hinweise |
-| `install.sh` | läuft als root per SSH im Container mit `set -euo pipefail`; Parameter kommen als Umgebungsvariablen, dazu `PROXAPPS_IP`, `PROXAPPS_HOSTNAME`, `PROXAPPS_VMID` |
-| `icon.svg` | optionales Icon |
+Weitere Umgebungsvariablen (alle optional):
 
-Vor jedem App-Skript läuft `resources/provisioning/base.sh`: apt update/upgrade, curl, jq, Zeitzone.
+| Variable | Standard | Bedeutung |
+|---|---|---|
+| `APP_URL` | `http://localhost` | Adresse der Weboberfläche, für Links und Weiterleitungen |
+| `TZ` | – | Zeitzone, z. B. `Europe/Berlin` |
+| `SESSION_SECURE_COOKIE` | – | `true` hinter einem Reverse-Proxy mit TLS |
+| `TRUSTED_PROXIES` | leer | IPs der Reverse-Proxys (kommagetrennt), deren `X-Forwarded-*`-Header gelten |
+| `PROXAPPS_CATALOG` | mitgelieferter Katalog | Pfad zu einem eigenen Katalog, siehe [docs/eigene-apps.md](docs/eigene-apps.md) |
+| `APP_KEY` | aus `app.key` im Volume | Anwendungsschlüssel; nur setzen, wenn du ihn selbst verwaltest |
+
+Die Variablen `PK95_CORE_MODE`, `PK95_CORE_URL` und `PK95_CORE_TOKEN` setzt PK95 Core selbst; im
+Betrieb ohne Core bleiben sie leer.
 
 ## Entwicklung
+
+Laravel 13, Livewire 4, Tailwind 4 (Vite), SQLite und Queue-Worker. Im Image laufen nginx, php-fpm und
+die Worker unter supervisord.
 
 ```bash
 composer install && npm install
@@ -135,3 +183,9 @@ cp .env.example .env && php artisan key:generate && php artisan migrate
 npm run dev  &  php artisan serve  &  php artisan queue:work --timeout=3700
 php artisan test
 ```
+
+- Image aus dem Quellcode bauen: `docker compose up -d --build` mit der `docker-compose.yml` im Repo.
+  Sie baut mit `network: host`, damit Paket-Downloads bei einer Uplink-MTU unter 1500 (z. B. PPPoE)
+  nicht abbrechen.
+- Neue Katalog-Apps: [docs/eigene-apps.md](docs/eigene-apps.md). Die CI prüft alle Skripte mit shellcheck
+  und rollt einen Teil der Apps in einem Smoke-Test aus (`.github/workflows/catalog.yml`).
