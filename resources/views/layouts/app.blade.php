@@ -12,21 +12,13 @@
     <title>{{ $title ? $title.' · PK95 ProxApps' : 'PK95 ProxApps' }}</title>
     <link rel="icon" href="{{ asset('img/logo.svg') }}" type="image/svg+xml">
 
-    <script>
-        // On page load or when changing themes, best to add inline in `head` to avoid FOUC
-        if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia(
-                '(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark');
-        } else {
-            document.documentElement.classList.remove('dark')
-        }
-    </script>
+    @include('layouts.partials.theme')
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
 
-<body class="antialiased font-DINPro bg-gray-100 dark:bg-gray-900" x-data="seitenlayout"
+<body class="antialiased font-DINPro bg-gray-100 text-gray-900 dark:bg-gray-900 dark:text-gray-100" x-data="seitenlayout"
     x-on:keydown.escape.window="mobilOffen && mobilUmschalten(false)">
 
     @include('layouts.navigation')

@@ -20,7 +20,7 @@
                         <x-input.text id="s-pattern" feld="vmid_pattern" wire:model="vmid_pattern" class="mt-1 w-full font-mono sm:max-w-xs" placeholder="{o3}{o4:03}" autocomplete="off" />
                     </x-field>
                     <x-input.hilfe class="sm:col-span-2 -mt-1">
-                        Leitet die VMID aus der statischen IP ab: <span class="font-mono">{o3}{o4:03}</span> macht aus 10.10.250.55 die 250055 und aus 10.10.240.40 die 240040.
+                        Leitet die VMID aus der statischen IP ab: <span class="font-mono">{o3}{o4:03}</span> macht aus 192.0.2.55 die 2055 und aus 198.51.100.40 die 100040.
                         Ein Muster im Netzwerkprofil hat Vorrang. Ohne Muster (oder bei DHCP) wird die erste freie VMID im Bereich vorgeschlagen.
                     </x-input.hilfe>
                 </div>
@@ -65,7 +65,7 @@
                     </x-input.button>
                 </div>
                 <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                    ProxApps hinterlegt diesen öffentlichen Schlüssel in jedem neuen Container und richtet die App darüber per SSH ein.
+                    PK95 ProxApps hinterlegt diesen öffentlichen Schlüssel in jedem neuen Container und richtet die App darüber per SSH ein.
                 </p>
                 @if ($pubkey)
                     <div class="mt-3 rounded-lg border border-gray-200 bg-gray-50 p-2.5 dark:border-gray-600 dark:bg-gray-900/40">
@@ -119,15 +119,15 @@
                                 </td>
                                 <td class="py-2.5 px-4 font-mono text-sm text-gray-900 dark:text-gray-100">{{ $p->cidr }}</td>
                                 <td class="py-2.5 px-4 font-mono text-sm text-gray-900 dark:text-gray-100">{{ $p->bridge }}{{ $p->vlan ? ' · '.$p->vlan : '' }}</td>
-                                <td class="py-2.5 px-4 font-mono text-sm text-gray-900 dark:text-gray-100">{!! $p->gateway ? e($p->gateway) : '<span class="text-gray-400 dark:text-gray-500">—</span>' !!}</td>
+                                <td class="py-2.5 px-4 font-mono text-sm text-gray-900 dark:text-gray-100">{!! $p->gateway ? e($p->gateway) : '<span class="text-gray-500 dark:text-gray-400">—</span>' !!}</td>
                                 <td class="py-2.5 px-4 font-mono text-sm text-gray-900 dark:text-gray-100">
                                     @if ($p->pool_start || $p->pool_end)
                                         {{ $p->pool_start ?: '…' }} – {{ $p->pool_end ?: '…' }}
                                     @else
-                                        <span class="text-gray-400 dark:text-gray-500">ganzes Netz</span>
+                                        <span class="text-gray-500 dark:text-gray-400">ganzes Netz</span>
                                     @endif
                                 </td>
-                                <td class="py-2.5 px-4 font-mono text-sm text-gray-900 dark:text-gray-100">{!! $p->vmid_pattern ? e($p->vmid_pattern) : '<span class="text-gray-400 dark:text-gray-500">—</span>' !!}</td>
+                                <td class="py-2.5 px-4 font-mono text-sm text-gray-900 dark:text-gray-100">{!! $p->vmid_pattern ? e($p->vmid_pattern) : '<span class="text-gray-500 dark:text-gray-400">—</span>' !!}</td>
                                 <td class="py-2.5 px-4"><x-statusicon :value="(bool) $p->firewall" /></td>
                                 <td class="py-2.5 px-4">
                                     <div class="flex items-center justify-end gap-2">

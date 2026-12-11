@@ -49,7 +49,8 @@ class Index extends Component
             ...$grouped,
             'stepLabels' => array_column($steps, 1, 0),
             'stepOrder' => ['deploy' => array_column(DeployFormService::STEPS, 0), 'remove' => array_column(Deployment::REMOVE_STEPS, 0)],
-            'icons' => collect(app(Catalog::class)->all())->map(fn ($app) => $app->iconPath !== null)->all(),
+            // app id => has an icon (the view looks it up by $deployment->app_id)
+            'icons' => collect(app(Catalog::class)->all())->mapWithKeys(fn ($app) => [$app->id => $app->iconPath !== null])->all(),
         ]);
     }
 }

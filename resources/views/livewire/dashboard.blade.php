@@ -1,13 +1,13 @@
 @php($active = ($counts['queued'] ?? 0) + ($counts['running'] ?? 0))
 <div class="p-3 sm:p-5">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <div class="text-3xl font-CoconPro text-gray-900 dark:text-gray-100">Dashboard</div>
+        <div class="text-3xl font-CoconPro text-gray-900 dark:text-gray-100">PK95 ProxApps</div>
         <x-input.linkbutton :href="route('apps.index')">
             <x-icon name="rocket" class="w-4 h-4" sw="2" />App ausrollen
         </x-input.linkbutton>
     </div>
 
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 mb-6">
+    <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2 mb-6">
         <x-stat-tile :href="route('connections.index')" icon="server" :value="$connections->count()" label="Verbindungen" />
         <x-stat-tile :href="route('apps.index')" icon="apps" :value="count($apps)" label="Apps im Katalog" />
         <x-stat-tile :href="route('deployments.index')" icon="check" ton="gruen" :value="$counts['success'] ?? 0" label="Erfolgreich ausgerollt" />
@@ -27,9 +27,9 @@
         </x-callout>
     @elseif ($profileCount === 0)
         <x-callout title="Tipp: Netzwerkprofil anlegen" class="mb-5">
-            Mit einem Netzwerkprofil (Bridge, VLAN, Netz, Gateway, IP-Pool, VMID-Muster) schlägt ProxApps freie IPs und passende VMIDs automatisch vor.
+            Mit einem Netzwerkprofil (Bridge, VLAN, Netz, Gateway, IP-Pool, VMID-Muster) schlägt PK95 ProxApps freie IPs und passende VMIDs automatisch vor.
             <x-slot:aktionen>
-                <x-input.linkbutton :href="route('profiles.create')" color="tint">Profil anlegen</x-input.linkbutton>
+                <x-input.linkbutton :href="route('profiles.create')" color="gray">Profil anlegen</x-input.linkbutton>
             </x-slot:aktionen>
         </x-callout>
     @endif
@@ -58,8 +58,8 @@
                         <a href="{{ route('deployments.show', $d) }}"
                             class="flex items-center justify-between gap-3 py-2.5 -mx-2 px-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
                             <span class="min-w-0">
-                                <span class="block truncate text-gray-800 dark:text-gray-100">{{ $d->hostname }} <span class="text-gray-400 dark:text-gray-500">· {{ $d->app_name }}</span></span>
-                                <span class="block truncate text-xs text-gray-400 dark:text-gray-500">
+                                <span class="block truncate text-gray-800 dark:text-gray-100">{{ $d->hostname }} <span class="text-gray-500 dark:text-gray-400">· {{ $d->app_name }}</span></span>
+                                <span class="block truncate text-xs text-gray-500 dark:text-gray-400">
                                     <span class="font-mono">CT {{ $d->vmid }}</span>{{ $d->ip ? ' · '.$d->ip : '' }} · {{ $d->node }} · {{ \App\Http\Support\Format::dt($d->created_at) }}
                                 </span>
                             </span>
@@ -84,7 +84,7 @@
                             <x-app-icon :app="$app" class="h-9 w-9" />
                             <span class="min-w-0 flex-1">
                                 <span class="block truncate text-gray-800 dark:text-gray-100">{{ $app->name }}</span>
-                                <span class="block truncate text-xs text-gray-400 dark:text-gray-500">{{ $app->summary }}</span>
+                                <span class="block truncate text-xs text-gray-500 dark:text-gray-400">{{ $app->summary }}</span>
                             </span>
                             <span class="shrink-0 text-sm font-medium text-cerulean-600 dark:text-cerulean-400">Ausrollen</span>
                         </a>

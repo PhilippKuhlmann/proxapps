@@ -106,7 +106,7 @@
                 </x-field>
 
                 <x-field label="Debian-Vorlage" for="f-tpl" feld="template" class="sm:col-span-2"
-                    :hilfe="'Paket '.$app->template.'. Fehlt die Vorlage, lädt ProxApps sie vor dem Anlegen herunter.'">
+                    :hilfe="'Paket '.$app->template.'. Fehlt die Vorlage, lädt PK95 ProxApps sie vor dem Anlegen herunter.'">
                     <x-input.select id="f-tpl" feld="template" wire:model.live="v.template" class="mt-1">
                         <option value="">Automatisch (neueste vorhandene)</option>
                         @if ($templateChoices['local'])
@@ -141,7 +141,7 @@
                     <div class="mt-1 flex gap-2">
                         <x-input.text id="f-vmid" feld="vmid" wire:model.live.debounce.500ms="v.vmid" inputmode="numeric" class="w-full min-w-0 font-mono" autocomplete="off" />
                         <x-input.button type="button" color="gray" size="feld" wire:click="suggestVmid" wire:loading.attr="disabled" wire:target="suggestVmid" :disabled="! $v['connection_id']"
-                            title="Freie VMID vorschlagen (aus dem VMID-Muster des Profils oder dem Bereich in den Einstellungen)">
+                            data-tip="Freie VMID vorschlagen (aus dem VMID-Muster des Profils oder dem Bereich in den Einstellungen)">
                             <x-icon name="sparkles" class="h-4 w-4" />Vorschlag
                         </x-input.button>
                     </div>
@@ -169,7 +169,7 @@
                             <x-input.text :id="'f-'.$k" :feld="$k" type="number" :min="$min" wire:model.live.debounce.300ms="v.{{ $k }}"
                                 @class(['w-full font-mono', 'pr-11' => $unit, $amber => $changed($k) && ! $errors->has($k)]) />
                             @if ($unit)
-                                <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-gray-400">{{ $unit }}</span>
+                                <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-gray-500 dark:text-gray-400">{{ $unit }}</span>
                             @endif
                         </div>
                         <x-slot:unten>
@@ -205,7 +205,7 @@
                 </x-field>
 
                 <div class="grid grid-cols-2 gap-3 sm:col-span-2" role="radiogroup" aria-label="Adressierung">
-                    @foreach (['static' => ['Statische IP', 'Feste Adresse – empfohlen für Dienste wie DNS.'], 'dhcp' => ['DHCP', 'Adresse vom DHCP-Server; ProxApps wartet auf die Zuweisung.']] as $mode => [$label, $text])
+                    @foreach (['static' => ['Statische IP', 'Feste Adresse – empfohlen für Dienste wie DNS.'], 'dhcp' => ['DHCP', 'Adresse vom DHCP-Server; PK95 ProxApps wartet auf die Zuweisung.']] as $mode => [$label, $text])
                         <button type="button" wire:click="setNetMode('{{ $mode }}')" role="radio" aria-checked="{{ $v['net_mode'] === $mode ? 'true' : 'false' }}"
                             @class([
                                 'rounded-lg border p-3 text-left transition-colors',
@@ -224,21 +224,21 @@
                             <x-check-badge :check="$checks['ip']" target="v.ip,check,suggestIp,suggest" />
                         </x-slot:badge>
                         <div class="mt-1 flex gap-2">
-                            <x-input.text id="f-ip" feld="ip" wire:model.live.debounce.500ms="v.ip" class="w-full min-w-0 font-mono" placeholder="10.10.250.53" autocomplete="off" />
+                            <x-input.text id="f-ip" feld="ip" wire:model.live.debounce.500ms="v.ip" class="w-full min-w-0 font-mono" placeholder="192.0.2.53" autocomplete="off" />
                             <x-input.button type="button" color="gray" size="feld" wire:click="suggestIp" wire:loading.attr="disabled" wire:target="suggestIp" :disabled="! $currentProfile"
-                                title="{{ $currentProfile ? 'Nächste freie Adresse aus dem Pool des Profils' : 'Nur mit Netzwerkprofil' }}">
+                                data-tip="{{ $currentProfile ? 'Nächste freie Adresse aus dem Pool des Profils' : 'Nur mit Netzwerkprofil' }}">
                                 <x-icon name="sparkles" class="h-4 w-4" />Nächste freie IP
                             </x-input.button>
                         </div>
                     </x-field>
                     <x-field label="Präfix" for="f-prefix" feld="prefix" required>
                         <div class="relative mt-1">
-                            <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center font-mono text-gray-400">/</span>
+                            <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center font-mono text-gray-500 dark:text-gray-400">/</span>
                             <x-input.text id="f-prefix" feld="prefix" type="number" min="1" max="32" wire:model="v.prefix" class="w-full pl-6 font-mono" />
                         </div>
                     </x-field>
                     <x-field label="Gateway" for="f-gw" feld="gateway">
-                        <x-input.text id="f-gw" feld="gateway" wire:model.live.debounce.400ms="v.gateway" class="mt-1 w-full font-mono" placeholder="10.10.250.1" />
+                        <x-input.text id="f-gw" feld="gateway" wire:model.live.debounce.400ms="v.gateway" class="mt-1 w-full font-mono" placeholder="192.0.2.1" />
                     </x-field>
                 @endif
 
@@ -260,7 +260,7 @@
                     <x-input.text id="f-vlan" feld="vlan" type="number" min="1" max="4094" wire:model.live.debounce.400ms="v.vlan" class="mt-1 w-full font-mono" placeholder="–" />
                 </x-field>
                 <x-field label="DNS-Server" for="f-dns" feld="dns" hilfe="Durch Leerzeichen getrennt. Leer = vom Proxmox-Host.">
-                    <x-input.text id="f-dns" feld="dns" wire:model="v.dns" class="mt-1 w-full font-mono" placeholder="10.10.250.1 1.1.1.1" />
+                    <x-input.text id="f-dns" feld="dns" wire:model="v.dns" class="mt-1 w-full font-mono" placeholder="192.0.2.1 1.1.1.1" />
                 </x-field>
                 <x-field label="Suchdomain" for="f-search" feld="searchdomain">
                     <x-input.text id="f-search" feld="searchdomain" wire:model="v.searchdomain" class="mt-1 w-full font-mono" placeholder="home.lan" />
@@ -317,7 +317,7 @@
             {{-- ============ Erweitert ============ --}}
             <div x-data="{ open: $wire.entangle('showAdvanced') }" class="mt-6 border-t border-gray-100 pt-4 dark:border-gray-700">
                 <button type="button" x-on:click="open = ! open" :aria-expanded="open.toString()"
-                    class="group flex w-full items-center justify-between text-xs font-semibold uppercase tracking-wide text-gray-400 hover:text-cerulean-600 dark:text-gray-500">
+                    class="group flex w-full items-center justify-between text-xs font-semibold uppercase tracking-wide text-gray-500 hover:text-cerulean-600 dark:text-gray-400">
                     <span>Erweitert</span>
                     <x-icon name="chevron-down" class="h-4 w-4 transition-transform" ::class="open && 'rotate-180'" />
                 </button>
@@ -341,7 +341,7 @@
                     @if ($pubkey)
                         <div class="sm:col-span-2 rounded-lg border border-gray-200 bg-gray-50 p-2.5 dark:border-gray-600 dark:bg-gray-900/40">
                             <div class="mb-1 flex items-center justify-between gap-2 text-xs text-gray-500 dark:text-gray-400">
-                                <span>Deployer-Schlüssel (wird immer hinterlegt, damit ProxApps einrichten kann)</span>
+                                <span>Deployer-Schlüssel (wird immer hinterlegt, damit PK95 ProxApps einrichten kann)</span>
                                 <x-copy :value="$pubkey" :show="false" />
                             </div>
                             <div class="font-mono text-[11px] leading-relaxed text-gray-700 wrap-anywhere dark:text-gray-300">{{ $pubkey }}</div>
@@ -376,7 +376,7 @@
                     <table class="w-full text-sm">
                         @foreach ($ports as $port)
                             <tr class="border-b border-gray-100 last:border-0 dark:border-gray-700/50">
-                                <td class="py-1 pr-4 font-mono text-gray-900 dark:text-gray-100">{{ $port['port'] }}<span class="text-gray-400">/{{ $port['proto'] }}</span></td>
+                                <td class="py-1 pr-4 font-mono text-gray-900 dark:text-gray-100">{{ $port['port'] }}<span class="text-gray-500 dark:text-gray-400">/{{ $port['proto'] }}</span></td>
                                 <td class="py-1 text-gray-500 dark:text-gray-400">{{ $port['label'] }}</td>
                             </tr>
                         @endforeach
@@ -426,7 +426,7 @@
                     <x-kv label="Vorlage" :value="$templateLabel" />
                 </table>
                 <p class="mt-3 text-xs text-gray-500 dark:text-gray-400">
-                    ProxApps legt einen neuen Container mit dem Tag <span class="font-mono">proxapps</span> an und verändert keine bestehenden Gäste.
+                    PK95 ProxApps legt einen neuen Container mit dem Tag <span class="font-mono">proxapps</span> an und verändert keine bestehenden Gäste.
                 </p>
             </x-panel>
         </aside>
