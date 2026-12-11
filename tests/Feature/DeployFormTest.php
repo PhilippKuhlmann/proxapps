@@ -124,12 +124,12 @@ class DeployFormTest extends FeatureTestCase
         // No connection at all: the VMID is still derived locally from the pattern.
         Livewire::test(Deploy::class, ['app' => 'adguard-home'])
             ->set('v.net_mode', 'static')
-            ->set('v.ip', '10.10.250.55')
-            ->assertSet('v.vmid', '250055')
+            ->set('v.ip', '198.51.100.55')
+            ->assertSet('v.vmid', '100055')
             ->assertSee('Abgeleitet aus der IP')
             ->assertSee('{o3}{o4:03}')
-            ->set('v.ip', '10.10.240.40')
-            ->assertSet('v.vmid', '240040');
+            ->set('v.ip', '203.0.113.40')
+            ->assertSet('v.vmid', '113040');
     }
 
     public function test_vmid_follows_the_ip_when_proxmox_is_unreachable(): void
@@ -141,10 +141,10 @@ class DeployFormTest extends FeatureTestCase
         Http::swap(new HttpFactory(app('events')));
         Http::fake(fn () => throw new ConnectionException('unreachable'));
 
-        $c->set('v.ip', '10.10.250.55')
-            ->assertSet('v.vmid', '250055')
-            ->set('v.ip', '10.10.240.40')
-            ->assertSet('v.vmid', '240040');
+        $c->set('v.ip', '198.51.100.55')
+            ->assertSet('v.vmid', '100055')
+            ->set('v.ip', '203.0.113.40')
+            ->assertSet('v.vmid', '113040');
     }
 
     public function test_no_pattern_hint_for_dhcp(): void

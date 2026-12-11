@@ -356,7 +356,7 @@ class Deploy extends Component
         $ip = $this->staticIp();
         $pattern = Ipam::effectivePattern($p);
         if ($ip && $pattern) {
-            // The VMID follows from the IP (e.g. 10.10.250.55 -> 250055) - computed locally,
+            // The VMID follows from the IP (e.g. 198.51.100.55 -> 100055) - computed locally,
             // so it stays in sync even when Proxmox cannot be reached right now.
             $vmid = Ipam::renderVmidPattern($pattern, $ip, $p?->vlan ?? $this->vlanValue());
             if ($vmid !== null) {

@@ -38,7 +38,7 @@ parameters:
     label: Öffentliche Adresse (optional)
     type: text
     pattern: '^https?://[A-Za-z0-9.-]+(:[0-9]+)?$'
-    help: z. B. https://jellyfin.example.de – wird den Apps bei der automatischen Suche im LAN gemeldet.
+    help: z. B. https://jellyfin.example.com – wird den Apps bei der automatischen Suche im LAN gemeldet.
   - key: WEB_PORT
     label: Port
     type: number

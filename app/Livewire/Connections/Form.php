@@ -107,7 +107,7 @@ class Form extends Component
         try {
             $url = Tls::normalizeUrl($this->url);
         } catch (ProxmoxException) {
-            $this->addError('url', 'Bitte eine gültige Adresse angeben, z. B. https://pve.example.lan:8006');
+            $this->addError('url', 'Bitte eine gültige Adresse angeben, z. B. https://pve.example.com:8006');
         }
         if (! preg_match(Net::TOKEN_RE, $tokenId)) {
             $this->addError('token_id', 'Format: benutzer@realm!tokenname, z. B. proxapps@pve!deploy');

@@ -170,34 +170,34 @@ class CoreModeTest extends FeatureTestCase
         $this->coreMode();
         Queue::fake();
         $d = Deployment::factory()->create(['status' => 'running', 'app_id' => 'vaultwarden', 'app_name' => 'Vaultwarden', 'hostname' => 'vault',
-            'vmid' => 250060, 'ip' => '10.0.0.60', 'spec' => ['domain' => 'vault.example.de']]);
+            'vmid' => 250060, 'ip' => '192.0.2.60', 'spec' => ['domain' => 'vault.example.com']]);
 
-        $d->forceFill(['status' => 'success', 'result' => ['proxy_url' => 'http://10.0.0.60:8000']])->save();
+        $d->forceFill(['status' => 'success', 'result' => ['proxy_url' => 'http://192.0.2.60:8000']])->save();
         $d->forceFill(['status' => 'removed'])->save();
 
         Queue::assertPushed(SendCoreEvent::class, fn (SendCoreEvent $job) => $job->event['type'] === 'deployment.succeeded'
             && $job->event['data'] === ['deploymentId' => $d->id, 'appId' => 'vaultwarden', 'appName' => 'Vaultwarden', 'hostname' => 'vault',
-                'vmid' => 250060, 'ip' => '10.0.0.60', 'domain' => 'vault.example.de', 'proxy' => true, 'proxyUrl' => 'http://10.0.0.60:8000']);
+                'vmid' => 250060, 'ip' => '192.0.2.60', 'domain' => 'vault.example.com', 'proxy' => true, 'proxyUrl' => 'http://192.0.2.60:8000']);
         Queue::assertPushed(SendCoreEvent::class, fn (SendCoreEvent $job) => $job->event['type'] === 'deployment.removed'
-            && $job->event['data']['domain'] === 'vault.example.de');
+            && $job->event['data']['domain'] === 'vault.example.com');
     }
 
     public function test_domain_from_core_base_domain_fills_the_domain_parameter(): void
     {
         $this->coreMode();
-        Http::fake(['core.test/api/v1/context' => Http::response(['base_domain' => 'example.de', 'proxy' => true, 'uptime' => true])]);
+        Http::fake(['core.test/api/v1/context' => Http::response(['base_domain' => 'example.com', 'proxy' => true, 'uptime' => true])]);
 
-        $this->assertSame('cloud.example.de', Core::domainFor('Cloud', 'example.de'));
-        $this->assertSame('cloud.andere.de', Core::domainFor('cloud.andere.de', 'example.de'));
+        $this->assertSame('cloud.example.com', Core::domainFor('Cloud', 'example.com'));
+        $this->assertSame('cloud.example.org', Core::domainFor('cloud.example.org', 'example.com'));
         $this->assertSame('', Core::domainFor('cloud', ''));
-        $this->assertSame('example.de', Core::context()['base_domain']);
+        $this->assertSame('example.com', Core::context()['base_domain']);
 
         $app = app(Catalog::class)->get('vaultwarden');
         $form = app(DeployFormService::class);
         $this->assertSame('vault', $form->defaults($app)['subdomain']);
         $result = $form->validate($app, ['subdomain' => 'tresor'] + $form->defaults($app));
-        $this->assertSame('tresor.example.de', $result['spec']['domain']);
-        $this->assertSame('https://tresor.example.de', $result['spec']['params']['DOMAIN']);
+        $this->assertSame('tresor.example.com', $result['spec']['domain']);
+        $this->assertSame('https://tresor.example.com', $result['spec']['params']['DOMAIN']);
 
         // proxy entry switched off: no domain, the parameter stays empty
         $off = $form->validate($app, ['subdomain' => 'tresor', 'proxy' => false] + $form->defaults($app));

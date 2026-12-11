@@ -21,7 +21,7 @@
                 </div>
                 <div class="flex flex-col">
                     <x-input.label for="f-url" value="Adresse" required />
-                    <x-input.text id="f-url" feld="url" wire:model.blur="url" class="mt-1 w-full font-mono text-sm" placeholder="https://pve.example.lan:8006" />
+                    <x-input.text id="f-url" feld="url" wire:model.blur="url" class="mt-1 w-full font-mono text-sm" placeholder="https://pve.example.com:8006" />
                     <x-input.hilfe>Port 8006 wird ergänzt, wenn er fehlt.</x-input.hilfe>
                     <x-input.fehler feld="url" />
                 </div>

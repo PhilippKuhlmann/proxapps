@@ -56,15 +56,15 @@ class SettingsTest extends FeatureTestCase
             ->set('name', '')
             ->set('bridge', 'vmbr 0')
             ->set('vlan', '5000')
-            ->set('cidr', '10.10.250.0/24')
-            ->set('gateway', '10.10.251.1')
-            ->set('pool_start', '10.10.250.90')
-            ->set('pool_end', '10.10.250.10')
+            ->set('cidr', '198.51.100.0/24')
+            ->set('gateway', '203.0.113.1')
+            ->set('pool_start', '198.51.100.90')
+            ->set('pool_end', '198.51.100.10')
             ->set('dns', '1.1.1.1 kein')
             ->set('vmid_pattern', '{foo}')
             ->call('save')
             ->assertHasErrors(['name', 'bridge', 'vlan', 'gateway', 'pool_end', 'dns', 'vmid_pattern'])
-            ->assertSee('Liegt nicht im Netz 10.10.250.0/24.')
+            ->assertSee('Liegt nicht im Netz 198.51.100.0/24.')
             ->assertSee('Das Ende muss nach dem Anfang liegen.');
     }
 
@@ -72,7 +72,7 @@ class SettingsTest extends FeatureTestCase
     {
         Livewire::test(ProfileForm::class)
             ->set('name', 'Server')
-            ->set('cidr', '10.10.250.7/24')
+            ->set('cidr', '198.51.100.7/24')
             ->set('vlan', '250')
             ->set('vmid_pattern', '{vlan}{o4:03}')
             ->assertSee('VMID 250001')
@@ -81,7 +81,7 @@ class SettingsTest extends FeatureTestCase
             ->assertRedirect(route('settings'));
 
         $p = NetworkProfile::query()->firstOrFail();
-        $this->assertSame('10.10.250.0/24', $p->cidr);
+        $this->assertSame('198.51.100.0/24', $p->cidr);
         $this->assertTrue($p->is_default);
         $this->assertSame(250, $p->vlan);
     }

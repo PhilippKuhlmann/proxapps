@@ -268,7 +268,7 @@ class Ipam
 
     /**
      * The VMID pattern that applies: the profile's own pattern, otherwise the global
-     * default from the settings (e.g. "{o3}{o4:03}": 10.10.250.55 → 250055). Null = none.
+     * default from the settings (e.g. "{o3}{o4:03}": 198.51.100.55 → 100055). Null = none.
      */
     public static function effectivePattern(?NetworkProfile $p): ?string
     {

@@ -29,7 +29,7 @@ parameters:
     type: text
     pattern: '^https?://[A-Za-z0-9.-]+(:[0-9]+)?(/[^ ]*)?$'
     help: >-
-      Unter dieser Adresse rufst du BookStack auf, z. B. https://wiki.example.de (über den Reverse
+      Unter dieser Adresse rufst du BookStack auf, z. B. https://wiki.example.com (über den Reverse
       Proxy). BookStack leitet alle Links dorthin. Leer = Domain aus PK95 Core bzw. http://IP:Port.
   - key: WEB_PORT
     label: Port
@@ -46,17 +46,17 @@ parameters:
   - key: LDAP_SERVER
     label: LDAP-Server
     type: text
-    default: ldap://intern.kuhlmannit.de:389
+    default: ldap://ad.example.com:389
     pattern: '^ldaps?://[A-Za-z0-9.-]+(:[0-9]+)?$'
-    help: Domain oder Domänencontroller, z. B. ldap://intern.kuhlmannit.de:389 oder ldaps://dc1.intern.kuhlmannit.de:636
+    help: Domain oder Domänencontroller, z. B. ldap://ad.example.com:389 oder ldaps://dc1.ad.example.com:636
   - key: LDAP_BASE_DN
     label: Base DN
     type: text
-    default: DC=intern,DC=kuhlmannit,DC=de
+    default: DC=ad,DC=example,DC=com
   - key: LDAP_BIND_DN
     label: Bind-Benutzer
     type: text
-    help: Dienstkonto zum Suchen, z. B. CN=svc-bookstack,OU=Dienste,DC=intern,DC=kuhlmannit,DC=de
+    help: Dienstkonto zum Suchen, z. B. CN=svc-bookstack,OU=Dienste,DC=ad,DC=example,DC=com
   - key: LDAP_BIND_PASS
     label: Bind-Passwort
     type: password

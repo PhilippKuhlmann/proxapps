@@ -11,7 +11,7 @@ class PortProbeTest extends TestCase
     public function test_parse_accepts_host_and_port_only(): void
     {
         $this->assertSame(['192.0.2.53', 21116], PortProbe::parse('192.0.2.53:21116'));
-        $this->assertSame(['rustdesk.example.de', 21116], PortProbe::parse(' rustdesk.example.de:21116 '));
+        $this->assertSame(['rustdesk.example.com', 21116], PortProbe::parse(' rustdesk.example.com:21116 '));
         $this->assertSame(['2001:db8::5', 21116], PortProbe::parse('[2001:db8::5]:21116'));
         $this->assertNull(PortProbe::parse('192.0.2.53'));
         $this->assertNull(PortProbe::parse('192.0.2.53:0'));

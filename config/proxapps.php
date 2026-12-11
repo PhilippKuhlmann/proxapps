@@ -51,7 +51,7 @@ return [
     | Defaults for the settings stored in the "settings" table.
     */
     'defaults' => [
-        // Applies when a network profile has no own pattern: IP 10.10.250.55 → VMID 250055.
+        // Applies when a network profile has no own pattern: IP 198.51.100.55 → VMID 100055.
         'vmid_pattern' => '{o3}{o4:03}',
         // Central updates
         'auto_update_enabled' => false,
