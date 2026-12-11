@@ -29,7 +29,7 @@ parameters:
     type: text
     pattern: '^https?://[A-Za-z0-9.-]+(:[0-9]+)?(/[^ ]*)?$'
     help: >-
-      z. B. https://git.example.de – erscheint in Clone-URLs und E-Mails. Leer = http://IP:Port
+      z. B. https://git.example.com – erscheint in Clone-URLs und E-Mails. Leer = http://IP:Port
       (später in /opt/forgejo/forgejo.env änderbar).
   - key: ADMIN_USER
     label: Admin-Benutzer

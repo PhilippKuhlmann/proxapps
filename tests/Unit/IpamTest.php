@@ -23,17 +23,17 @@ class IpamTest extends TestCase
     public static function patterns(): array
     {
         return [
-            'vlan + padded octet' => ['{vlan}{o4:03}', '10.10.250.89', 250, 250089],
-            'third + padded fourth octet' => ['{o3}{o4:03}', '10.10.250.89', 250, 250089],
-            'python style width' => ['{o3}{o4:3d}', '10.10.250.5', null, 250005],
+            'vlan + padded octet' => ['{vlan}{o4:03}', '198.51.100.89', 250, 250089],
+            'third + padded fourth octet' => ['{o3}{o4:03}', '198.51.100.89', 250, 100089],
+            'python style width' => ['{o3}{o4:3d}', '198.51.100.5', null, 100005],
             'literal digits' => ['1{o4:02}', '192.0.2.7', null, 107],
             'too small' => ['{o4}', '192.0.2.7', null, null],
-            'invalid text' => ['abc', '10.10.250.89', 250, null],
-            'unknown placeholder' => ['{o5}{o4}', '10.10.250.89', 250, null],
-            'vlan missing' => ['{vlan}{o4:03}', '10.10.250.89', null, null],
+            'invalid text' => ['abc', '198.51.100.89', 250, null],
+            'unknown placeholder' => ['{o5}{o4}', '198.51.100.89', 250, null],
+            'vlan missing' => ['{vlan}{o4:03}', '198.51.100.89', null, null],
             'ip missing' => ['{o3}{o4:03}', null, 250, null],
-            'invalid ip' => ['{o3}{o4:03}', '10.10.250', 250, null],
-            'empty' => ['', '10.10.250.89', 250, null],
+            'invalid ip' => ['{o3}{o4:03}', '198.51.100', 250, null],
+            'empty' => ['', '198.51.100.89', 250, null],
             'vlan only' => ['{vlan}00', null, 30, 3000],
         ];
     }
@@ -48,8 +48,8 @@ class IpamTest extends TestCase
     {
         // The user's convention: third octet + last octet (3 digits).
         $this->assertSame('{o3}{o4:03}', Ipam::effectivePattern(null));
-        $this->assertSame(250055, Ipam::renderVmidPattern(Ipam::effectivePattern(null), '10.10.250.55', null));
-        $this->assertSame(240040, Ipam::renderVmidPattern(Ipam::effectivePattern(null), '10.10.240.40', null));
+        $this->assertSame(100055, Ipam::renderVmidPattern(Ipam::effectivePattern(null), '198.51.100.55', null));
+        $this->assertSame(113040, Ipam::renderVmidPattern(Ipam::effectivePattern(null), '203.0.113.40', null));
 
         $profile = NetworkProfile::factory()->make(['vmid_pattern' => '9{o4:03}']);
         $this->assertSame('9{o4:03}', Ipam::effectivePattern($profile), 'profile pattern wins');
@@ -115,7 +115,7 @@ class IpamTest extends TestCase
         $ipam = app(Ipam::class);
         $profile = NetworkProfile::factory()->create(['vlan' => 250, 'vmid_pattern' => '{vlan}{o4:03}']);
 
-        $this->assertSame(250089, $ipam->suggestVmid($conn->client(), $profile, '10.10.250.89'));
+        $this->assertSame(250089, $ipam->suggestVmid($conn->client(), $profile, '198.51.100.89'));
 
         Settings::put('vmid_min', 101);
         Deployment::factory()->create(['connection_id' => $conn->id, 'vmid' => 103, 'status' => 'queued']);

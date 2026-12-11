@@ -90,7 +90,7 @@ class ProfileForm extends Component
 
         $net = Net::parseCidr($v['cidr']);
         if ($net === null) {
-            $errors['cidr'] = 'Netz in CIDR-Schreibweise, z. B. 10.10.250.0/24.';
+            $errors['cidr'] = 'Netz in CIDR-Schreibweise, z. B. 192.0.2.0/24.';
         } else {
             $v['cidr'] = $net[0].'/'.$net[1];
         }
@@ -124,7 +124,7 @@ class ProfileForm extends Component
         $v['searchdomain'] = $v['searchdomain'] !== '' ? $v['searchdomain'] : null;
 
         if ($v['vmid_pattern'] !== '') {
-            $sample = $net ? Net::firstHost($net[0], $net[1]) : '10.0.0.10';
+            $sample = $net ? Net::firstHost($net[0], $net[1]) : '198.51.100.10';
             if (Ipam::renderVmidPattern($v['vmid_pattern'], $sample, $v['vlan'] ?: 1) === null) {
                 $errors['vmid_pattern'] = 'Ungültiges Muster. Erlaubt: {vlan}, {o1}…{o4}, {o4:03}, Ziffern.';
             }
@@ -171,7 +171,7 @@ class ProfileForm extends Component
             return null;
         }
         $net = Net::parseCidr($this->cidr);
-        $ip = $net ? Net::firstHost($net[0], $net[1]) : '10.10.250.89';
+        $ip = $net ? Net::firstHost($net[0], $net[1]) : '198.51.100.89';
         if ($net && trim($this->pool_start) !== '' && Net::isIpv4(trim($this->pool_start))) {
             $ip = trim($this->pool_start);
         }

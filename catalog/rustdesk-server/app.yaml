@@ -30,7 +30,7 @@ parameters:
     type: text
     pattern: '^[A-Za-z0-9.-]+(:[0-9]+)?$'
     help: >-
-      Hostname oder IP, unter der die Clients den Server erreichen (z. B. rustdesk.example.de).
+      Hostname oder IP, unter der die Clients den Server erreichen (z. B. rustdesk.example.com).
       Leer = IP des Containers. RustDesk läuft nicht über einen Reverse Proxy: die Ports
       21115–21119/TCP und 21116/UDP müssen direkt erreichbar sein (für Zugriff von außen per
       Portweiterleitung).

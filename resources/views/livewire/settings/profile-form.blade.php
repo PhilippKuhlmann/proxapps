@@ -35,7 +35,7 @@
                     <x-input.text id="p-dns" feld="dns" wire:model="dns" class="mt-1 w-full font-mono" placeholder="192.0.2.1 1.1.1.1" />
                 </x-field>
                 <x-field label="Suchdomain" for="p-search" feld="searchdomain">
-                    <x-input.text id="p-search" feld="searchdomain" wire:model="searchdomain" class="mt-1 w-full font-mono" placeholder="home.lan" />
+                    <x-input.text id="p-search" feld="searchdomain" wire:model="searchdomain" class="mt-1 w-full font-mono" placeholder="lan.example.com" />
                 </x-field>
                 <div class="sm:col-span-2">
                     <x-input.checkbox label="Proxmox-Firewall an der Netzwerkkarte aktivieren" wire:model="firewall" />

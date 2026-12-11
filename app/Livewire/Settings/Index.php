@@ -62,7 +62,7 @@ class Index extends Component
             $this->addError('vmid_max', 'Muss ≥ Minimum und ≤ 999999999 sein.');
         }
         $pattern = trim($this->vmid_pattern);
-        if ($pattern !== '' && Ipam::renderVmidPattern($pattern, '10.10.250.55', 250) === null) {
+        if ($pattern !== '' && Ipam::renderVmidPattern($pattern, '198.51.100.55', 250) === null) {
             $this->addError('vmid_pattern', 'Ungültiges Muster. Erlaubt: {vlan}, {o1}…{o4}, {o4:03}, Ziffern.');
         }
         $tz = trim($this->timezone) !== '' ? trim($this->timezone) : 'Europe/Berlin';

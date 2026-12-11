@@ -52,7 +52,7 @@ parameters:
     label: Öffentliche Adresse (optional)
     type: text
     pattern: '^https?://[A-Za-z0-9.-]+(:[0-9]+)?$'
-    help: z. B. https://paperless.example.de – nötig für die Anmeldung über den Reverse Proxy.
+    help: z. B. https://paperless.example.com – nötig für die Anmeldung über den Reverse Proxy.
   - key: WEB_PORT
     label: Port
     type: number

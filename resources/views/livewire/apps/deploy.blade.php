@@ -263,7 +263,7 @@
                     <x-input.text id="f-dns" feld="dns" wire:model="v.dns" class="mt-1 w-full font-mono" placeholder="192.0.2.1 1.1.1.1" />
                 </x-field>
                 <x-field label="Suchdomain" for="f-search" feld="searchdomain">
-                    <x-input.text id="f-search" feld="searchdomain" wire:model="v.searchdomain" class="mt-1 w-full font-mono" placeholder="home.lan" />
+                    <x-input.text id="f-search" feld="searchdomain" wire:model="v.searchdomain" class="mt-1 w-full font-mono" placeholder="lan.example.com" />
                 </x-field>
                 <div class="sm:col-span-2">
                     <x-input.checkbox label="Proxmox-Firewall für die Netzwerkkarte aktivieren" wire:model="v.firewall" />

@@ -366,7 +366,7 @@ class DeployFormService
             }
         }
 
-        // The VMID follows from the IP whenever a pattern applies (10.10.250.55 → 250055).
+        // The VMID follows from the IP whenever a pattern applies (198.51.100.55 → 100055).
         if ($v['net_mode'] === 'static' && ! isset($errors['ip']) && ! isset($errors['vmid']) && ! isset($errors['vlan'])) {
             $vmidError = static::vmidPatternError($profile, $v['ip'], (int) $v['vmid'], is_int($v['vlan']) ? $v['vlan'] : null);
             if ($vmidError !== null) {

@@ -181,10 +181,10 @@ class DeployFormServiceTest extends TestCase
         $this->assertSame(['vmid' => 'Die VMID muss 2053 sein (passend zur IP 192.0.2.53).'], $e);
 
         // the user's examples
-        $this->assertNull(DeployFormService::vmidPatternError(null, '10.10.250.55', 250055, null));
-        $this->assertNull(DeployFormService::vmidPatternError(null, '10.10.240.40', 240040, null));
-        $this->assertSame('Die VMID muss 240040 sein (passend zur IP 10.10.240.40).',
-            DeployFormService::vmidPatternError(null, '10.10.240.40', 250055, null));
+        $this->assertNull(DeployFormService::vmidPatternError(null, '198.51.100.55', 100055, null));
+        $this->assertNull(DeployFormService::vmidPatternError(null, '203.0.113.40', 113040, null));
+        $this->assertSame('Die VMID muss 113040 sein (passend zur IP 203.0.113.40).',
+            DeployFormService::vmidPatternError(null, '203.0.113.40', 100055, null));
 
         // the profile's own pattern wins; one that yields nothing is an error
         $profile = NetworkProfile::factory()->create(['vmid_pattern' => '{vlan}{o4:03}', 'vlan' => 7]);
@@ -197,8 +197,8 @@ class DeployFormServiceTest extends TestCase
         $e = $this->service()->validate($this->def, $this->input(['profile_id' => (string) $noVlan->id]))['errors'];
         $this->assertSame('Aus der IP 192.0.2.53 ergibt das Muster {vlan}{o4:03} keine gültige VMID.', $e['vmid']);
 
-        $tooSmall = DeployFormService::vmidPatternError(null, '10.10.0.55', 55, null);
-        $this->assertSame('Aus der IP 10.10.0.55 ergibt das Muster {o3}{o4:03} keine gültige VMID.', $tooSmall);
+        $tooSmall = DeployFormService::vmidPatternError(NetworkProfile::factory()->make(['vmid_pattern' => '{o4}']), '192.0.2.55', 55, null);
+        $this->assertSame('Aus der IP 192.0.2.55 ergibt das Muster {o4} keine gültige VMID.', $tooSmall);
 
         // no pattern at all → any free VMID, and DHCP is never checked
         Settings::put('vmid_pattern', '');

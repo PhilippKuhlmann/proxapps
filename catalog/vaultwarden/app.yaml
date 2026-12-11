@@ -46,7 +46,7 @@ parameters:
     label: Öffentliche Adresse (optional)
     type: text
     pattern: '^https?://[A-Za-z0-9.-]+(:[0-9]+)?(/[^ ]*)?$'
-    help: z. B. https://vault.example.de – wird für Links in E-Mails und für WebAuthn benötigt.
+    help: z. B. https://vault.example.com – wird für Links in E-Mails und für WebAuthn benötigt.
   - key: WEB_PORT
     label: Port
     type: number
