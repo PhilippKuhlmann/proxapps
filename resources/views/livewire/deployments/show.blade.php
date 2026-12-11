@@ -56,12 +56,12 @@
             @endif
             @if ($canManage)
                 <x-input.button type="button" color="red"
-                    x-on:click="$store.confirm.ask({ title: {{ \Illuminate\Support\Js::from('Container '.$d->vmid.' ('.$d->hostname.') entfernen?') }}, text: 'Der Container wird auf Proxmox gestoppt und samt Disks unwiderruflich gelöscht. ProxApps prüft vorher Tag und Hostname.', button: 'Container entfernen', ok: () => $wire.destroyContainer() })">
+                    x-on:click="$store.confirm.ask({ title: {{ \Illuminate\Support\Js::from('Container '.$d->vmid.' ('.$d->hostname.') entfernen?') }}, text: 'Der Container wird auf Proxmox gestoppt und samt Disks unwiderruflich gelöscht. PK95 ProxApps prüft vorher Tag und Hostname.', button: 'Container entfernen', ok: () => $wire.destroyContainer() })">
                     <x-icon name="trash" class="h-4 w-4" />Container entfernen
                 </x-input.button>
             @endif
             <x-input.symbolknopf titel="Eintrag löschen" ton="rot"
-                x-on:click="$store.confirm.ask({ title: 'Eintrag löschen?', text: 'Nur der Eintrag und das Protokoll in ProxApps werden gelöscht – der Container selbst bleibt unberührt.', button: 'Eintrag löschen', ok: () => $wire.deleteEntry() })">
+                x-on:click="$store.confirm.ask({ title: 'Eintrag löschen?', text: 'Nur der Eintrag und das Protokoll in PK95 ProxApps werden gelöscht – der Container selbst bleibt unberührt.', button: 'Eintrag löschen', ok: () => $wire.deleteEntry() })">
                 <x-icon name="x" class="h-5 w-5" />
             </x-input.symbolknopf>
         @endif
@@ -99,6 +99,49 @@
             </li>
         @endforeach
     </ol>
+
+    {{-- removal tracker --}}
+    @php($removal = in_array($d->status, ['removing', 'removed'], true) || ! empty($result['removal_error']))
+    @if ($removal)
+        <div class="mx-3 mt-1 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Container entfernen</div>
+        <ol class="m-3 mt-2 grid grid-cols-2 gap-2 sm:grid-cols-5" aria-label="Fortschritt beim Entfernen">
+            @foreach (\App\Models\Deployment::REMOVE_STEPS as $i => [$key, $label])
+                @php($state = $this->removeStepState($key))
+                <li @class([
+                    'flex items-center gap-2 rounded-lg border px-2.5 py-2 text-sm shadow-xs',
+                    'border-gray-200 bg-white text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200' => $state === 'done',
+                    'border-cerulean-400 bg-cerulean-50 text-cerulean-800 ring-1 ring-cerulean-400 dark:border-cerulean-600 dark:bg-cerulean-900/20 dark:text-cerulean-200' => $state === 'active',
+                    'border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-900/20 dark:text-rose-200' => $state === 'error',
+                    'border-gray-200 bg-white/60 text-gray-400 dark:border-gray-700 dark:bg-gray-800/40 dark:text-gray-500' => $state === 'pending',
+                ]) @if ($state === 'active') aria-current="step" @endif>
+                    <span @class([
+                        'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold',
+                        'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' => $state === 'done',
+                        'bg-cerulean-600 text-white' => $state === 'active',
+                        'bg-rose-600 text-white' => $state === 'error',
+                        'bg-gray-100 text-gray-400 dark:bg-gray-700 dark:text-gray-500' => $state === 'pending',
+                    ])>
+                        @if ($state === 'done')
+                            <x-icon name="check" class="h-3.5 w-3.5" sw="2.6" />
+                        @elseif ($state === 'active')
+                            <svg class="h-3.5 w-3.5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".3" stroke-width="3"/><path d="M21 12a9 9 0 00-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+                        @elseif ($state === 'error')
+                            <x-icon name="x" class="h-3.5 w-3.5" sw="2.6" />
+                        @else
+                            {{ $i + 1 }}
+                        @endif
+                    </span>
+                    <span class="min-w-0 truncate">{{ $label }}</span>
+                </li>
+            @endforeach
+        </ol>
+        @if (! empty($result['removal_error']) && $d->status !== 'removing')
+            <div class="m-3 rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-900 dark:bg-red-900/20" role="alert">
+                <div class="text-sm font-medium text-red-800 dark:text-red-300">Entfernen fehlgeschlagen</div>
+                <div class="mt-1 text-sm text-red-700/90 wrap-anywhere dark:text-red-400/90">{{ $result['removal_error'] }}</div>
+            </div>
+        @endif
+    @endif
 
     @if (in_array($d->status, ['failed', 'cancelled'], true) && $d->error)
         <div class="m-3 rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-900 dark:bg-red-900/20" role="alert">

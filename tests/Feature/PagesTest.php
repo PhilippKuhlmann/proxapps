@@ -148,6 +148,17 @@ class PagesTest extends FeatureTestCase
         $this->get('/deployments')->assertOk()->assertSee('adguard-07')->assertSee('9123')->assertSee('Fehlgeschlagen');
     }
 
+    public function test_deployments_overview_groups_like_core_and_shows_app_icons(): void
+    {
+        Deployment::factory()->create(['hostname' => 'dns-live', 'status' => 'success']);
+        Deployment::factory()->create(['hostname' => 'dns-new', 'status' => 'running', 'step' => 'install']);
+        Deployment::factory()->create(['hostname' => 'dns-old', 'status' => 'removed']);
+
+        $this->get('/deployments')->assertOk()
+            ->assertSeeInOrder(['Läuft gerade', 'dns-new', 'Aktive Apps', 'dns-live', 'Verlauf', 'dns-old'])
+            ->assertSee(route('apps.icon', 'adguard-home'), false);
+    }
+
     public function test_deployment_detail_shows_steps_log_and_result(): void
     {
         $d = Deployment::factory()->succeeded()->create(['hostname' => 'adguard-07']);

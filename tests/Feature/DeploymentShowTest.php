@@ -169,8 +169,10 @@ class DeploymentShowTest extends FeatureTestCase
         $d = Deployment::factory()->create(['status' => 'removed', 'step' => 'done',
             'result' => ['container_created' => true]]);
 
+        // The removal tracker ("Container entfernen", all done) stays; the remove button goes.
         Livewire::test(Show::class, ['deployment' => $d])
-            ->assertDontSee('Container entfernen')
+            ->assertSeeHtml('aria-label="Fortschritt beim Entfernen"')
+            ->assertDontSeeHtml('$wire.destroyContainer()')
             ->assertDontSeeHtml("action('shutdown')");
     }
 

@@ -39,6 +39,9 @@ Teil von PK95 – läuft eigenständig oder unter [PK95 Core](https://github.com
 
 ## Screenshots
 
+Oben läuft PK95 ProxApps unter PK95 Core, hier die eigene Weboberfläche ohne Core. Beide haben dasselbe Design
+(PK95 UI-Kit): Leiste oben, Seitenleiste, hell und dunkel.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/apps-dark.png">
   <img alt="PK95 ProxApps: App-Katalog" src="docs/screenshots/apps-light.png">
@@ -51,7 +54,7 @@ Teil von PK95 – läuft eigenständig oder unter [PK95 Core](https://github.com
   <img alt="PK95 ProxApps: Deployments" src="docs/screenshots/deployments-light.png">
 </picture>
 
-*Deployments: laufende Installation mit Schritt-Anzeige und alle aktiven Apps mit IP, VMID und Domain.*
+*Deployments: laufende Installation mit Schritt-Anzeige, alle aktiven Apps mit IP und VMID, darunter der Verlauf.*
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/updates-dark.png">
@@ -90,6 +93,11 @@ Container. Eigene Ports oder eine eigene IP braucht ProxApps nicht.
 ## Eigenständig installieren (ohne Core)
 
 ProxApps hat eine eigene Weboberfläche mit Anmeldung und läuft auch ohne Core.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/login-dark.png">
+  <img alt="PK95 ProxApps: Anmeldung der eigenen Weboberfläche" src="docs/screenshots/login-light.png">
+</picture>
 
 **Voraussetzungen**
 - Linux-Host mit Docker und Docker Compose, x86-64 (`linux/amd64`). 1–2 vCPU und 1–2 GB RAM reichen.

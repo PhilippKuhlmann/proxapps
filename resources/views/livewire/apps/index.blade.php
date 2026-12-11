@@ -15,6 +15,8 @@
         </div>
     @endforeach
 
+    {{-- dims while the search loads --}}
+    <x-loading-area target="search">
     @if (! $apps)
         @if ($search !== '')
             <div class="px-3 py-8 text-center text-gray-500 dark:text-gray-400">Keine App passt zu „{{ $search }}“.</div>
@@ -65,4 +67,5 @@
             @endforeach
         </div>
     @endif
+    </x-loading-area>
 </div>

@@ -62,7 +62,7 @@
                                     </td>
                                     <td class="py-2.5 px-4">
                                         @if ($d->os_updates === null)
-                                            <span class="text-gray-400 dark:text-gray-500">—</span>
+                                            <span class="text-gray-500 dark:text-gray-400">—</span>
                                         @elseif ($d->os_updates > 0)
                                             <span class="inline-flex items-center gap-1 rounded bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900 dark:bg-amber-900 dark:text-amber-100">{{ $d->os_updates }} Paket(e)</span>
                                         @else
@@ -83,13 +83,13 @@
                                                 @endif
                                             </div>
                                         @else
-                                            <span class="text-gray-400 dark:text-gray-500">—</span>
+                                            <span class="text-gray-500 dark:text-gray-400">—</span>
                                         @endif
                                     </td>
                                     <td class="py-2.5 px-4 text-xs">
                                         <span class="font-mono text-gray-900 dark:text-gray-100">{{ $d->updates_checked_at ? Format::dt($d->updates_checked_at) : 'nie' }}</span>
                                         @if ($d->update_check_error)
-                                            <div class="mt-0.5 max-w-xs text-red-600 wrap-anywhere dark:text-red-400" title="{{ $d->update_check_error }}">{{ \Illuminate\Support\Str::limit($d->update_check_error, 90) }}</div>
+                                            <div class="mt-0.5 max-w-xs text-red-600 wrap-anywhere dark:text-red-400" data-tip="{{ $d->update_check_error }}">{{ \Illuminate\Support\Str::limit($d->update_check_error, 90) }}</div>
                                         @endif
                                     </td>
                                     <td class="py-2.5 px-4">
@@ -111,7 +111,7 @@
                     </table>
                 </div>
                 <p class="mt-2 px-1 text-xs text-gray-500 dark:text-gray-400">
-                    ProxApps prüft alle 6 Stunden automatisch auf neue Versionen. Details und Protokoll jedes Updates stehen beim jeweiligen Deployment.
+                    PK95 ProxApps prüft alle 6 Stunden automatisch auf neue Versionen. Details und Protokoll jedes Updates stehen beim jeweiligen Deployment.
                 </p>
             @endif
         </div>
@@ -120,7 +120,7 @@
             <x-panel>
                 <div class="text-xl font-CoconPro text-gray-900 dark:text-gray-100">Automatische Updates</div>
                 <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                    Im Update-Fenster prüft ProxApps alle Container und aktualisiert die mit ausstehenden Updates.
+                    Im Update-Fenster prüft PK95 ProxApps alle Container und aktualisiert die mit ausstehenden Updates.
                 </p>
                 <div class="mt-4 flex flex-col gap-3">
                     <x-input.checkbox label="Update-Fenster aktiv" wire:model="auto_update_enabled" />
@@ -132,7 +132,7 @@
                         hilfe="Proxmox-Snapshot des Containers – Rollback mit einem Klick." />
                     <x-input.checkbox label="Bei Fehlschlag automatisch zurückrollen" wire:model="auto_rollback"
                         hilfe="Schlägt ein Schritt oder die Funktionsprüfung fehl, wird der Snapshot wiederhergestellt." />
-                    <x-field label="Snapshots behalten (pro Container)" for="u-keep" feld="keep_snapshots" hilfe="Ältere ProxApps-Snapshots werden nach erfolgreichen Updates gelöscht.">
+                    <x-field label="Snapshots behalten (pro Container)" for="u-keep" feld="keep_snapshots" hilfe="Ältere Snapshots von PK95 ProxApps werden nach erfolgreichen Updates gelöscht.">
                         <x-input.text id="u-keep" feld="keep_snapshots" type="number" min="1" max="20" wire:model="keep_snapshots" class="mt-1 w-full font-mono" />
                     </x-field>
                 </div>
