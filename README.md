@@ -108,14 +108,14 @@ ProxApps hat eine eigene Weboberfläche mit Anmeldung und läuft auch ohne Core.
 
 ```yaml
 services:
-  pk95proxapps:
+  proxapps:
     image: ghcr.io/philippkuhlmann/pk95-proxapps:1.3.0
     container_name: pk95-proxapps
     restart: unless-stopped
     ports:
       - "8080:8080"
     volumes:
-      - pk95proxapps_storage:/app/storage
+      - proxapps-storage:/app/storage
     environment:
       APP_URL: "http://192.0.2.10:8080"   # Adresse, unter der du ProxApps aufrufst
       TZ: Europe/Berlin
@@ -125,12 +125,12 @@ services:
       # TRUSTED_PROXIES: "192.0.2.1"
 
 volumes:
-  pk95proxapps_storage:
+  proxapps-storage:
 ```
 
 ```bash
 docker compose up -d
-docker compose logs pk95proxapps | grep Einrichtungscode
+docker compose logs proxapps | grep Einrichtungscode
 ```
 
 **Erster Start**
@@ -141,7 +141,7 @@ docker compose logs pk95proxapps | grep Einrichtungscode
    [docs/proxmox-token.md](docs/proxmox-token.md) beschrieben.
 3. Optional unter **Einstellungen** ein Netzwerkprofil anlegen, dann im **App-Katalog** ausrollen.
 
-**Daten:** Alles Persistente liegt im Volume `pk95proxapps_storage` unter `/app/storage`: SQLite-Datenbank,
+**Daten:** Alles Persistente liegt im Volume `proxapps-storage` unter `/app/storage`: SQLite-Datenbank,
 Anwendungsschlüssel (`app.key`, verschlüsselt Token-Secrets und Passwörter) und das SSH-Schlüsselpaar des
 Deployers. Ohne `app.key` sind gespeicherte Secrets nicht mehr lesbar.
 
@@ -154,22 +154,12 @@ docker compose pull && docker compose up -d
 Vorher in `compose.yaml` den Image-Tag auf die neue Version setzen. Migrationen laufen beim Start
 automatisch.
 
-**Umstieg von einer Version vor 1.3:** Die bisherige `compose.yaml` läuft mit dem neuen Image unverändert
-weiter. Übernimmst du die Vorlage oben, binde das vorhandene Volume ein, sonst legt Compose ein leeres an:
-
-```yaml
-volumes:
-  pk95proxapps_storage:
-    external: true
-    name: proxapps_proxapps-storage   # bisheriger Name, siehe `docker volume ls`
-```
-
 **Sicherung:** das ganze Volume sichern, am besten bei gestopptem Container. Compose stellt dem
 Volume-Namen den Projektnamen voran (`docker volume ls` zeigt ihn), z. B.:
 
 ```bash
 docker compose stop
-docker run --rm -v pk95proxapps_pk95proxapps_storage:/data -v "$PWD":/backup alpine \
+docker run --rm -v proxapps_proxapps-storage:/data -v "$PWD":/backup alpine \
   tar czf /backup/pk95proxapps-storage.tar.gz -C /data .
 docker compose start
 ```

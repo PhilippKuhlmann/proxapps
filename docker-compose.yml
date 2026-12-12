@@ -1,5 +1,7 @@
 services:
-  pk95proxapps:
+  # Service and volume keep their keys from existing installations: other keys would
+  # start a second container next to the running one and an empty volume.
+  proxapps:
     build:
       context: .
       # Build steps download packages (Composer, npm, apk). Using the host network
@@ -11,7 +13,7 @@ services:
     ports:
       - "8080:8080"
     volumes:
-      - pk95proxapps_storage:/app/storage
+      - proxapps-storage:/app/storage
       # Optional: eigenen App-Katalog statt des mitgelieferten verwenden
       # - ./catalog:/catalog:ro
     environment:
@@ -22,4 +24,4 @@ services:
       # SESSION_SECURE_COOKIE: "true"
 
 volumes:
-  pk95proxapps_storage:
+  proxapps-storage:
