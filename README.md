@@ -99,6 +99,29 @@ ProxApps hat eine eigene Weboberfläche mit Anmeldung und läuft auch ohne Core.
   <img alt="PK95 ProxApps: Anmeldung der eigenen Weboberfläche" src="docs/screenshots/login-light.png">
 </picture>
 
+Nach der Anmeldung dieselben Seiten wie unter Core, in der eigenen Oberfläche:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/standalone-overview-dark.png">
+  <img alt="PK95 ProxApps eigenständig: Start mit Proxmox-Verbindung, Auslastung der Nodes, letzten Deployments und App-Katalog" src="docs/screenshots/standalone-overview-light.png">
+</picture>
+
+*Start: Proxmox-Verbindung mit Auslastung der Nodes, letzte Deployments und App-Katalog.*
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/standalone-apps-dark.png">
+  <img alt="PK95 ProxApps eigenständig: App-Katalog" src="docs/screenshots/standalone-apps-light.png">
+</picture>
+
+*App-Katalog mit Kategorie und empfohlenen Ressourcen je App.*
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/standalone-updates-dark.png">
+  <img alt="PK95 ProxApps eigenständig: Updates" src="docs/screenshots/standalone-updates-light.png">
+</picture>
+
+*Updates: App-Versionen und ausstehende Debian-Pakete je Container, mit Update-Fenster und Snapshot-Regeln.*
+
 **Voraussetzungen**
 - Linux-Host mit Docker und Docker Compose, x86-64 (`linux/amd64`). 1–2 vCPU und 1–2 GB RAM reichen.
 - Der Host erreicht die Proxmox-API (Port 8006) und per SSH (Port 22) die IPs der neuen Container.
