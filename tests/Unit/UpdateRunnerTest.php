@@ -33,7 +33,7 @@ class UpdateRunnerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['proxapps.poll_interval' => 0, 'proxapps.retry_interval' => 0]);
+        config(['pk95proxapps.poll_interval' => 0, 'pk95proxapps.retry_interval' => 0]);
         Http::preventStrayRequests();
 
         $this->pve = Mockery::mock(ProxmoxClient::class);
@@ -67,7 +67,7 @@ class UpdateRunnerTest extends TestCase
     private function expectOwnedAndRunning(Deployment $d): void
     {
         $this->pve->shouldReceive('lxcConfig')->with('pve1', $d->vmid)
-            ->andReturn(['hostname' => 'adguard', 'tags' => "proxapps;proxapps-d{$d->id};dns"]);
+            ->andReturn(['hostname' => 'adguard', 'tags' => "pk95proxapps;pk95proxapps-d{$d->id};dns"]);
         $this->pve->shouldReceive('lxcStatus')->with('pve1', $d->vmid)->andReturn(['status' => 'running']);
     }
 
@@ -80,13 +80,13 @@ class UpdateRunnerTest extends TestCase
             function ($c, string $script, array $env, callable $onLine) use ($appExit) {
                 $this->scripts[] = $script;
                 if (count($this->scripts) === 1) {
-                    $onLine('PROXAPPS_OS_COUNT=4');
+                    $onLine('PK95PROXAPPS_OS_COUNT=4');
                     $onLine('Setting up libc6 ...');
 
                     return 0;
                 }
                 $this->assertSame('Secret123456', $env['ADMIN_PASS']);
-                $this->assertSame('192.0.2.53', $env['PROXAPPS_IP']);
+                $this->assertSame('192.0.2.53', $env['PK95PROXAPPS_IP']);
 
                 return $appExit;
             });
@@ -103,10 +103,11 @@ class UpdateRunnerTest extends TestCase
         $this->pve->shouldReceive('waitTask')->andReturn(['ok' => true, 'exitstatus' => 'OK', 'log' => []]);
         $this->pve->shouldReceive('lxcSnapshots')->andReturn([
             ['name' => 'current'], ['name' => 'manual-backup'],
-            ['name' => 'proxapps_upd_20260101_000000'], ['name' => 'proxapps_upd_20260201_000000'],
-            ['name' => 'proxapps_upd_20260301_000000'], ['name' => 'proxapps_upd_20260401_000000'],
+            ['name' => 'pk95proxapps_upd_20260401_000000'], ['name' => 'proxapps_upd_20260201_000000'],
+            ['name' => 'pk95proxapps_upd_20260301_000000'], ['name' => 'proxapps_upd_20260101_000000'],
         ]);
-        // keep 3 → only the oldest ProxApps snapshot goes; foreign snapshots are never touched
+        // keep 3 → only the oldest ProxApps snapshot goes (by date, old and new prefix alike);
+        // foreign snapshots are never touched
         $this->pve->shouldReceive('lxcDeleteSnapshot')->once()->with('pve1', $d->vmid, 'proxapps_upd_20260101_000000')
             ->andReturn('UPID:pve1:del');
         Http::fake(['http://192.0.2.53/login.html' => Http::response('ok')]);
@@ -166,7 +167,7 @@ class UpdateRunnerTest extends TestCase
     public function test_foreign_container_is_never_touched(): void
     {
         $d = $this->managed();
-        $this->pve->shouldReceive('lxcConfig')->andReturn(['hostname' => 'adguard', 'tags' => 'proxapps;dns']);
+        $this->pve->shouldReceive('lxcConfig')->andReturn(['hostname' => 'adguard', 'tags' => 'pk95proxapps;dns']);
         $this->pve->shouldNotReceive('lxcSnapshot');
         $this->ssh->shouldNotReceive('connect');
 
@@ -174,13 +175,13 @@ class UpdateRunnerTest extends TestCase
         RunUpdate::dispatchSync($run->id);
 
         $this->assertSame('failed', $run->refresh()->status);
-        $this->assertStringContainsString('proxapps-d'.$d->id, (string) $run->error);
+        $this->assertStringContainsString('pk95proxapps-d'.$d->id, (string) $run->error);
     }
 
     public function test_stopped_container_is_not_updated(): void
     {
         $d = $this->managed();
-        $this->pve->shouldReceive('lxcConfig')->andReturn(['hostname' => 'adguard', 'tags' => "proxapps;proxapps-d{$d->id}"]);
+        $this->pve->shouldReceive('lxcConfig')->andReturn(['hostname' => 'adguard', 'tags' => "pk95proxapps;pk95proxapps-d{$d->id}"]);
         $this->pve->shouldReceive('lxcStatus')->andReturn(['status' => 'stopped']);
         $this->pve->shouldNotReceive('lxcSnapshot');
 

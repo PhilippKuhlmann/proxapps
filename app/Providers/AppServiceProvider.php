@@ -20,7 +20,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // Scoped, not singleton: queue workers run for hours and reset scoped instances between
         // jobs, so a changed catalog or a regenerated deployer key is picked up by the next job.
-        $this->app->scoped(Catalog::class, fn () => new Catalog((string) config('proxapps.catalog_dir')));
+        $this->app->scoped(Catalog::class, fn () => new Catalog((string) config('pk95proxapps.catalog_dir')));
         $this->app->scoped(DeployerKey::class, fn () => new DeployerKey);
         $this->app->singleton(Ipam::class);
         $this->app->singleton(ClientFactory::class);

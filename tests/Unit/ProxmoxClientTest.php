@@ -23,7 +23,7 @@ class ProxmoxClientTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['proxapps.poll_interval' => 0]);
+        config(['pk95proxapps.poll_interval' => 0]);
     }
 
     public function test_parse_kv(): void

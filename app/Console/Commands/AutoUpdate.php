@@ -14,10 +14,13 @@ use Throwable;
  * Runs every minute from the scheduler. In the configured update window (once per day) it
  * checks every managed container and queues an update for those with pending updates.
  */
-#[Signature('proxapps:auto-update {--force : Zeitfenster ignorieren und sofort ausführen}')]
+#[Signature('pk95proxapps:auto-update {--force : Zeitfenster ignorieren und sofort ausführen}')]
 #[Description('Automatisches Update-Fenster: prüft alle Container und aktualisiert sie bei Bedarf.')]
 class AutoUpdate extends Command
 {
+    /** Name before 1.3, kept for scripts that still call it. */
+    protected $aliases = ['proxapps:auto-update'];
+
     public function handle(UpdateChecker $checker, UpdateService $updates): int
     {
         $force = (bool) $this->option('force');

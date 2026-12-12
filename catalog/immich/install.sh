@@ -4,6 +4,11 @@
 
 WEB_PORT="${WEB_PORT:-2283}"
 DIR=/opt/immich
+# Settings file of a deployment from before 1.3: move it to the current name, the old name
+# stays as a link (run.sh and compose commands written back then keep working).
+if [[ -f "$DIR/proxapps.env" && ! -L "$DIR/proxapps.env" && ! -e "$DIR/pk95proxapps.env" ]]; then
+  mv "$DIR/proxapps.env" "$DIR/pk95proxapps.env" && ln -s pk95proxapps.env "$DIR/proxapps.env"
+fi
 RELEASE=https://github.com/immich-app/immich/releases/latest/download
 
 (( ${#ADMIN_PASS} >= 10 )) || { echo "ADMIN_PASS muss mindestens 10 Zeichen lang sein" >&2; exit 1; }
@@ -59,7 +64,7 @@ ml=$([[ "${MACHINE_LEARNING:-1}" == 1 ]] && echo 1 || echo 0)
   echo "    ports: !override"
   echo "      - '${WEB_PORT}:2283'"
 } > docker-compose.override.yml
-printf 'WEB_PORT=%s\nMACHINE_LEARNING=%s\n' "$WEB_PORT" "$ml" > proxapps.env
+printf 'WEB_PORT=%s\nMACHINE_LEARNING=%s\n' "$WEB_PORT" "$ml" > pk95proxapps.env
 
 up() {
   if [[ "$ml" == 1 ]]; then

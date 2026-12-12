@@ -2,9 +2,14 @@
 # Runs inside the container as root. Data in /opt/vaultwarden/data is kept.
 
 DIR=/opt/vaultwarden
+# Settings file of a deployment from before 1.3: move it to the current name, the old name
+# stays as a link (run.sh and compose commands written back then keep working).
+if [[ -f "$DIR/proxapps.env" && ! -L "$DIR/proxapps.env" && ! -e "$DIR/pk95proxapps.env" ]]; then
+  mv "$DIR/proxapps.env" "$DIR/pk95proxapps.env" && ln -s pk95proxapps.env "$DIR/proxapps.env"
+fi
 IMAGE=vaultwarden/server:latest
 [[ -x "$DIR/run.sh" ]] || { echo "Vaultwarden ist nicht unter $DIR eingerichtet" >&2; exit 1; }
-. "$DIR/proxapps.env"
+. "$DIR/pk95proxapps.env"
 
 version() { docker exec vaultwarden /vaultwarden --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n1 || true; }
 

@@ -3,9 +3,14 @@
 # migrates the database itself on start.
 
 DIR=/opt/authentik
+# Settings file of a deployment from before 1.3: move it to the current name, the old name
+# stays as a link (run.sh and compose commands written back then keep working).
+if [[ -f "$DIR/proxapps.env" && ! -L "$DIR/proxapps.env" && ! -e "$DIR/pk95proxapps.env" ]]; then
+  mv "$DIR/proxapps.env" "$DIR/pk95proxapps.env" && ln -s pk95proxapps.env "$DIR/proxapps.env"
+fi
 [[ -f "$DIR/docker-compose.yml" ]] || { echo "authentik ist nicht unter $DIR eingerichtet" >&2; exit 1; }
 cd "$DIR"
-. ./proxapps.env
+. ./pk95proxapps.env
 
 version() { docker inspect --format '{{index .Config.Labels "org.opencontainers.image.version"}}' authentik 2>/dev/null || true; }
 ready() { curl -sf -o /dev/null --max-time 3 "http://127.0.0.1:${WEB_PORT}/-/health/ready/"; }
@@ -43,11 +48,11 @@ else
     else
       echo "==> Nächste Release-Linie ${next} (neueste: ${newest}). Für ${newest} das Update erneut ausführen."
     fi
-    sed -i "s/^AUTHENTIK_TAG=.*/AUTHENTIK_TAG=${next}/" proxapps.env
+    sed -i "s/^AUTHENTIK_TAG=.*/AUTHENTIK_TAG=${next}/" pk95proxapps.env
     AUTHENTIK_TAG="$next"
   fi
 fi
-cat proxapps.env secrets.env > .env
+cat pk95proxapps.env secrets.env > .env
 chmod 600 .env
 docker compose pull -q
 docker compose up -d

@@ -19,7 +19,7 @@
         </ul>
 
         <span class="mt-10 pt-3 text-center text-xs/normal text-gray-500 border-t border-gray-200 dark:border-gray-700 dark:text-gray-400">
-            PK95 ProxApps v{{ config('proxapps.version', '1.0.0') }}
+            PK95 ProxApps v{{ config('pk95proxapps.version', '1.0.0') }}
         </span>
     </div>
 </aside>

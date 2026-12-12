@@ -96,10 +96,10 @@ class UpdateChecker
         }
 
         $versionCmd = $app?->updates['installed_version'] ?? '';
-        $script = "if ! apt-get update -qq >/dev/null 2>&1; then echo PROXAPPS_APT_ERROR=1; fi\n"
-            ."echo \"PROXAPPS_OS_UPDATES=\$(apt-get -s -o Debug::NoLocking=1 dist-upgrade 2>/dev/null | grep -c '^Inst ' || true)\"\n";
+        $script = "if ! apt-get update -qq >/dev/null 2>&1; then echo PK95PROXAPPS_APT_ERROR=1; fi\n"
+            ."echo \"PK95PROXAPPS_OS_UPDATES=\$(apt-get -s -o Debug::NoLocking=1 dist-upgrade 2>/dev/null | grep -c '^Inst ' || true)\"\n";
         if ($versionCmd !== '') {
-            $script .= "v=\"\$( ( {$versionCmd} ) 2>/dev/null | head -n1 || true)\"\necho \"PROXAPPS_APP_VERSION=\$v\"\n";
+            $script .= "v=\"\$( ( {$versionCmd} ) 2>/dev/null | head -n1 || true)\"\necho \"PK95PROXAPPS_APP_VERSION=\$v\"\n";
         }
 
         $lines = [];
@@ -117,11 +117,11 @@ class UpdateChecker
 
         $out = ['app_version' => null, 'os_updates' => 0, 'apt_error' => false];
         foreach ($lines as $line) {
-            if (preg_match('~^PROXAPPS_OS_UPDATES=(\d+)~', $line, $m)) {
+            if (preg_match('~^PK95PROXAPPS_OS_UPDATES=(\d+)~', $line, $m)) {
                 $out['os_updates'] = (int) $m[1];
-            } elseif (preg_match('~^PROXAPPS_APP_VERSION=(.*)$~', $line, $m) && trim($m[1]) !== '') {
+            } elseif (preg_match('~^PK95PROXAPPS_APP_VERSION=(.*)$~', $line, $m) && trim($m[1]) !== '') {
                 $out['app_version'] = mb_substr(trim($m[1]), 0, 64);
-            } elseif (str_starts_with($line, 'PROXAPPS_APT_ERROR=')) {
+            } elseif (str_starts_with($line, 'PK95PROXAPPS_APT_ERROR=')) {
                 $out['apt_error'] = true;
             }
         }

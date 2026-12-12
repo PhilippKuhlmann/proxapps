@@ -89,7 +89,7 @@ class AuthTest extends FeatureTestCase
 
         $this->get('/setup')->assertOk()
             ->assertSee('Einrichtungscode')
-            ->assertSee('Steht im Container-Log: docker logs proxapps');
+            ->assertSee('Steht im Container-Log: docker logs pk95-proxapps');
 
         foreach (['', 'WRONG-CODE', 'ABCDE-FGHJK-MNPQR-STUVX'] as $code) {
             $this->from('/setup')->post('/setup', ['code' => $code, 'username' => 'admin',
@@ -145,7 +145,7 @@ class AuthTest extends FeatureTestCase
     {
         $this->useTempStorage();
 
-        $this->artisan('proxapps:setup-token')->expectsOutputToContain('==> Einrichtungscode: ')->assertSuccessful();
+        $this->artisan('pk95proxapps:setup-token')->expectsOutputToContain('==> Einrichtungscode: ')->assertSuccessful();
         $path = SetupController::tokenPath();
         $this->assertFileExists($path);
         $this->assertSame('0600', substr(sprintf('%o', fileperms($path)), -4));
@@ -153,12 +153,12 @@ class AuthTest extends FeatureTestCase
         $this->assertMatchesRegularExpression('/^[A-Z2-9]{5}(-[A-Z2-9]{5}){3}$/', $token);
 
         // Restart before setup: the same code is printed again.
-        $this->artisan('proxapps:setup-token')->expectsOutput('==> Einrichtungscode: '.$token)->assertSuccessful();
+        $this->artisan('pk95proxapps:setup-token')->expectsOutput('==> Einrichtungscode: '.$token)->assertSuccessful();
         $this->assertSame($token, trim(file_get_contents($path)));
 
         // Once an account exists the file is removed and nothing is printed.
         User::factory()->create();
-        $this->artisan('proxapps:setup-token')->doesntExpectOutputToContain('Einrichtungscode')->assertSuccessful();
+        $this->artisan('pk95proxapps:setup-token')->doesntExpectOutputToContain('Einrichtungscode')->assertSuccessful();
         $this->assertFileDoesNotExist($path);
     }
 

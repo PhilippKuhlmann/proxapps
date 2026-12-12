@@ -110,7 +110,7 @@ class Form extends Component
             $this->addError('url', 'Bitte eine gültige Adresse angeben, z. B. https://pve.example.com:8006');
         }
         if (! preg_match(Net::TOKEN_RE, $tokenId)) {
-            $this->addError('token_id', 'Format: benutzer@realm!tokenname, z. B. proxapps@pve!deploy');
+            $this->addError('token_id', 'Format: benutzer@realm!tokenname, z. B. pk95proxapps@pve!deploy');
         }
         if ($secret === '') {
             $this->addError('token_secret', 'Bitte das Token-Secret angeben.');

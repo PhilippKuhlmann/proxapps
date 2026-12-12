@@ -14,7 +14,7 @@ class Settings
      */
     public static function defaults(): array
     {
-        return (array) config('proxapps.defaults', []);
+        return (array) config('pk95proxapps.defaults', []);
     }
 
     public static function get(string $key): mixed

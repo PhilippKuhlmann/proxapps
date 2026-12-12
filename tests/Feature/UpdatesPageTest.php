@@ -100,19 +100,19 @@ class UpdatesPageTest extends FeatureTestCase
         $this->app->instance(UpdateChecker::class, $checker);
 
         // disabled → nothing
-        Artisan::call('proxapps:auto-update');
+        Artisan::call('pk95proxapps:auto-update');
         Queue::assertNothingPushed();
 
         // enabled but outside the window → nothing
         Settings::put('auto_update_enabled', true);
         Settings::put('auto_update_time', now()->setTimezone('Europe/Berlin')->addHours(2)->format('H:i'));
-        Artisan::call('proxapps:auto-update');
+        Artisan::call('pk95proxapps:auto-update');
         Queue::assertNothingPushed();
 
         // in the window → queued once per day
         Settings::put('auto_update_time', now()->setTimezone('Europe/Berlin')->format('H:i'));
-        Artisan::call('proxapps:auto-update');
-        Artisan::call('proxapps:auto-update');
+        Artisan::call('pk95proxapps:auto-update');
+        Artisan::call('pk95proxapps:auto-update');
         Queue::assertPushed(RunUpdate::class, 1);
         $this->assertSame('schedule', UpdateRun::query()->where('deployment_id', $d->id)->value('trigger'));
     }
@@ -122,7 +122,7 @@ class UpdatesPageTest extends FeatureTestCase
         Queue::fake();
         $d = $this->managed(['app_version' => 'v0.107.80']);
         $run = UpdateRun::query()->create(['deployment_id' => $d->id, 'status' => 'success',
-            'snapshot' => 'proxapps_upd_20261108_030000', 'snapshot_exists' => true, 'finished_at' => now()]);
+            'snapshot' => 'pk95proxapps_upd_20261108_030000', 'snapshot_exists' => true, 'finished_at' => now()]);
         Http::fake(['*' => Http::response(['data' => ['status' => 'running']])]);
 
         $this->get("/deployments/{$d->id}")->assertOk()
@@ -140,7 +140,7 @@ class UpdatesPageTest extends FeatureTestCase
         $this->assertTrue($app->lxc['nesting']);
         $this->assertSame('select', $app->param('AIO_MODE')['type']);
         $this->assertSame('AIO_PASSPHRASE', $app->access['password_param']);
-        $this->assertStringContainsString('PROXAPPS_SECRET:AIO_PASSPHRASE=', $app->installScript);
+        $this->assertStringContainsString('PK95PROXAPPS_SECRET:AIO_PASSPHRASE=', $app->installScript);
         $this->assertStringContainsString('AUTOMATIC_UPDATES=1', (string) $app->updates['script']);
         $this->assertSame('tag_name', $app->updates['latest_version']['json']);
 
@@ -157,7 +157,7 @@ class UpdatesPageTest extends FeatureTestCase
         $this->assertTrue($app->param('ADMIN_TOKEN')['generate']);
         $this->assertSame('select', $app->param('TLS_MODE')['type']);
         $this->assertStringContainsString('argon2', $app->installScript);
-        $this->assertStringContainsString('PROXAPPS_VAR:ACCESS_URL=', $app->installScript);
+        $this->assertStringContainsString('PK95PROXAPPS_VAR:ACCESS_URL=', $app->installScript);
         $this->assertStringContainsString('docker pull', (string) $app->updates['script']);
     }
 

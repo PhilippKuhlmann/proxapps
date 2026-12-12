@@ -5,6 +5,11 @@
 
 WEB_PORT="${WEB_PORT:-9000}"
 DIR=/opt/authentik
+# Settings file of a deployment from before 1.3: move it to the current name, the old name
+# stays as a link (run.sh and compose commands written back then keep working).
+if [[ -f "$DIR/proxapps.env" && ! -L "$DIR/proxapps.env" && ! -e "$DIR/pk95proxapps.env" ]]; then
+  mv "$DIR/proxapps.env" "$DIR/pk95proxapps.env" && ln -s pk95proxapps.env "$DIR/proxapps.env"
+fi
 TAG=2026.8
 
 (( ${#ADMIN_PASS} >= 12 )) || { echo "ADMIN_PASS muss mindestens 12 Zeichen lang sein" >&2; exit 1; }
@@ -44,14 +49,14 @@ if [[ ! -f "$DIR/secrets.env" ]]; then
   printf 'AUTHENTIK_SECRET_KEY=%s\nPG_PASS=%s\n' "$(rand 60)" "$(rand 32)" > "$DIR/secrets.env"
 fi
 # Keep an image tag that update.sh may have raised.
-if [[ -f "$DIR/proxapps.env" ]]; then
-  old="$(sed -n 's/^AUTHENTIK_TAG=//p' "$DIR/proxapps.env")"
+if [[ -f "$DIR/pk95proxapps.env" ]]; then
+  old="$(sed -n 's/^AUTHENTIK_TAG=//p' "$DIR/pk95proxapps.env")"
   TAG="${old:-$TAG}"
 fi
 umask 077
-printf 'AUTHENTIK_TAG=%s\nWEB_PORT=%s\n' "$TAG" "$WEB_PORT" > "$DIR/proxapps.env"
+printf 'AUTHENTIK_TAG=%s\nWEB_PORT=%s\n' "$TAG" "$WEB_PORT" > "$DIR/pk95proxapps.env"
 # .env is what docker compose reads for ${...} in the compose file.
-cat "$DIR/proxapps.env" "$DIR/secrets.env" > "$DIR/.env"
+cat "$DIR/pk95proxapps.env" "$DIR/secrets.env" > "$DIR/.env"
 # Only read on the very first start (creates the user akadmin); removed again below.
 {
   echo "AUTHENTIK_BOOTSTRAP_EMAIL=${ADMIN_EMAIL}"

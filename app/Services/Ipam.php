@@ -79,7 +79,7 @@ class Ipam
 
     private static function cacheKey(int $connectionId): string
     {
-        return "proxapps.used_ips.{$connectionId}";
+        return "pk95proxapps.used_ips.{$connectionId}";
     }
 
     /**
@@ -130,7 +130,7 @@ class Ipam
             $result[static::stripPrefix($d->ip)] ??= "{$d->vmid} {$d->hostname} (in Arbeit)";
         }
 
-        Cache::put(static::cacheKey($connectionId), $result, (int) config('proxapps.used_ips_cache_seconds', 20));
+        Cache::put(static::cacheKey($connectionId), $result, (int) config('pk95proxapps.used_ips_cache_seconds', 20));
 
         return $result;
     }

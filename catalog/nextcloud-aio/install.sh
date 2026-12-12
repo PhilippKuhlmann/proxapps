@@ -87,9 +87,9 @@ for _ in $(seq 1 30); do
   sleep 2
 done
 if [[ -n "$pass" ]]; then
-  echo "PROXAPPS_SECRET:AIO_PASSPHRASE=${pass}"
+  echo "PK95PROXAPPS_SECRET:AIO_PASSPHRASE=${pass}"
 else
   echo "Hinweis: Passphrase nicht gefunden – sie steht in der AIO-Oberfläche bzw. in ${CONFIG}."
   [[ -f "$CONFIG" ]] && echo "Schlüssel in configuration.json: $(jq -r 'keys|join(", ")' "$CONFIG" 2>/dev/null || true)"
 fi
-echo "==> Nextcloud AIO ist bereit für die Einrichtung: https://${PROXAPPS_IP}:8080"
+echo "==> Nextcloud AIO ist bereit für die Einrichtung: https://${PK95PROXAPPS_IP}:8080"

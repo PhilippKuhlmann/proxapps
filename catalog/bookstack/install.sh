@@ -5,7 +5,12 @@
 
 WEB_PORT="${WEB_PORT:-6875}"
 DIR=/opt/bookstack
-APP_URL="${APP_URL:-http://${PROXAPPS_IP}:${WEB_PORT}}"
+# Settings file of a deployment from before 1.3: move it to the current name, the old name
+# stays as a link (run.sh and compose commands written back then keep working).
+if [[ -f "$DIR/proxapps.env" && ! -L "$DIR/proxapps.env" && ! -e "$DIR/pk95proxapps.env" ]]; then
+  mv "$DIR/proxapps.env" "$DIR/pk95proxapps.env" && ln -s pk95proxapps.env "$DIR/proxapps.env"
+fi
+APP_URL="${APP_URL:-http://${PK95PROXAPPS_IP}:${WEB_PORT}}"
 APP_URL="${APP_URL%/}"
 
 [[ "$APP_URL" =~ ^https?://[A-Za-z0-9.-]+(:[0-9]+)?(/.*)?$ ]] || { echo "APP_URL ist keine gültige Adresse" >&2; exit 1; }
@@ -82,7 +87,7 @@ umask 077
     echo "LDAP_REMOVE_FROM_GROUPS=false"
   fi
 } > "$DIR/bookstack.env"
-printf 'WEB_PORT=%s\nLDAP_ENABLED=%s\n' "$WEB_PORT" "$ldap" > "$DIR/proxapps.env"
+printf 'WEB_PORT=%s\nLDAP_ENABLED=%s\n' "$WEB_PORT" "$ldap" > "$DIR/pk95proxapps.env"
 
 cat > "$DIR/docker-compose.yml" <<YAML
 # Written by ProxApps (catalog bookstack). Data lives in /opt/bookstack.
@@ -127,10 +132,10 @@ up() { [[ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "http://127.0.0
 for _ in $(seq 1 200); do up && break; sleep 3; done
 up || { echo "BookStack antwortet nicht" >&2; docker compose --env-file secrets.env logs --tail 40 bookstack >&2; exit 1; }
 
-echo "PROXAPPS_VAR:ACCESS_URL=${APP_URL}/"
+echo "PK95PROXAPPS_VAR:ACCESS_URL=${APP_URL}/"
 if [[ "$ldap" == 1 ]]; then
-  echo "PROXAPPS_VAR:LOGIN_HINT=Anmeldung mit deinem AD-Konto. Mitglieder der AD-Gruppe „Admin“ werden BookStack-Admins; weitere Gruppen ordnest du in den Rollen unter „Externe Authentifizierungs-IDs“ zu."
+  echo "PK95PROXAPPS_VAR:LOGIN_HINT=Anmeldung mit deinem AD-Konto. Mitglieder der AD-Gruppe „Admin“ werden BookStack-Admins; weitere Gruppen ordnest du in den Rollen unter „Externe Authentifizierungs-IDs“ zu."
 else
-  echo "PROXAPPS_VAR:LOGIN_HINT=Erste Anmeldung mit admin@admin.com und dem Passwort „password“ – ändere beides sofort unter „Mein Konto“."
+  echo "PK95PROXAPPS_VAR:LOGIN_HINT=Erste Anmeldung mit admin@admin.com und dem Passwort „password“ – ändere beides sofort unter „Mein Konto“."
 fi
 echo "==> BookStack $(docker inspect --format '{{index .Config.Labels "build_version"}}' bookstack | grep -oE 'v[0-9]+(\.[0-9]+)+' | head -n1) läuft"

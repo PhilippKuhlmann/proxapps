@@ -13,7 +13,7 @@ use Tests\TestCase;
 
 class DeployHelpersTest extends TestCase
 {
-    private const DEPLOYER_KEY = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDeployerKeyForTests proxapps-deployer';
+    private const DEPLOYER_KEY = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDeployerKeyForTests pk95proxapps-deployer';
 
     /**
      * @return array<string, mixed>
@@ -58,7 +58,7 @@ class DeployHelpersTest extends TestCase
         $this->assertSame(250053, $p['vmid']);
         $this->assertSame('192.0.2.1 192.0.2.2', $p['nameserver']);
         $this->assertSame('lan.test', $p['searchdomain']);
-        $this->assertSame('dns;home;proxapps;adblock', $p['tags']);
+        $this->assertSame('dns;home;pk95proxapps;adblock', $p['tags']);
         $this->assertSame(self::DEPLOYER_KEY."\nssh-ed25519 AAAAUser user@host", $p['ssh-public-keys']);
         $this->assertSame('nesting=1', $p['features']);
         $this->assertTrue($p['unprivileged']);
@@ -73,8 +73,8 @@ class DeployHelpersTest extends TestCase
         $p = CreateParams::build($this->spec(), ['root_password' => '', 'params' => []], 'local:vztmpl/x', $app,
             self::DEPLOYER_KEY, 42);
 
-        $this->assertSame('dns;home;proxapps;proxapps-d42;adblock', $p['tags']);
-        $this->assertStringContainsString('Ausgerollt mit ProxApps (Deployment #42) am ', $p['description']);
+        $this->assertSame('dns;home;pk95proxapps;pk95proxapps-d42;adblock', $p['tags']);
+        $this->assertStringContainsString('Ausgerollt mit PK95 ProxApps (Deployment #42) am ', $p['description']);
     }
 
     public function test_create_params_sets_pool_only_when_configured(): void
@@ -83,10 +83,10 @@ class DeployHelpersTest extends TestCase
         $sec = ['root_password' => '', 'params' => []];
 
         $without = CreateParams::build($this->spec(), $sec, 'local:vztmpl/x', $app, self::DEPLOYER_KEY);
-        $with = CreateParams::build($this->spec([], ['pool' => 'proxapps']), $sec, 'local:vztmpl/x', $app, self::DEPLOYER_KEY);
+        $with = CreateParams::build($this->spec([], ['pool' => 'pk95proxapps']), $sec, 'local:vztmpl/x', $app, self::DEPLOYER_KEY);
 
         $this->assertArrayNotHasKey('pool', $without);
-        $this->assertSame('proxapps', $with['pool']);
+        $this->assertSame('pk95proxapps', $with['pool']);
     }
 
     public function test_create_params_dhcp_password_and_no_nesting(): void
@@ -99,7 +99,7 @@ class DeployHelpersTest extends TestCase
         $this->assertSame('name=eth0,bridge=vmbr0,type=veth,ip=dhcp', $p['net0']);
         $this->assertNull($p['nameserver']);
         $this->assertNull($p['searchdomain']);
-        $this->assertSame('proxapps;dns;adblock', $p['tags']);
+        $this->assertSame('pk95proxapps;dns;adblock', $p['tags']);
         $this->assertSame(self::DEPLOYER_KEY, $p['ssh-public-keys']);
         $this->assertArrayNotHasKey('features', $p);
         $this->assertSame('Root1234', $p['password']);

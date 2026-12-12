@@ -10,6 +10,7 @@ use App\Services\Deploy\DeploymentLogger;
 use App\Services\Proxmox\ProxmoxClient;
 use App\Services\Ssh\SshRunner;
 use App\Support\PortProbe;
+use App\Support\ScriptEnv;
 use App\Support\Settings;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
@@ -24,7 +25,10 @@ use Throwable;
 class UpdateRunner
 {
     /** Prefix of the snapshots ProxApps creates; only those are ever deleted. */
-    public const SNAPSHOT_PREFIX = 'proxapps_upd_';
+    public const SNAPSHOT_PREFIX = 'pk95proxapps_upd_';
+
+    /** Prefix of snapshots from before 1.3; they count (and get pruned) like the current ones. */
+    public const LEGACY_SNAPSHOT_PREFIX = 'proxapps_upd_';
 
     private UpdateRun $run;
 
@@ -85,7 +89,7 @@ class UpdateRunner
                     .now()->setTimezone((string) (Settings::get('timezone') ?: 'Europe/Berlin'))->format('Ymd_His');
                 $this->log("Lege Snapshot {$name} an …");
                 $upid = $client->lxcSnapshot($d->node, (int) $d->vmid, $name,
-                    "ProxApps: vor Update #{$this->run->id} ({$d->app_name})");
+                    "PK95 ProxApps: vor Update #{$this->run->id} ({$d->app_name})");
                 $res = $client->waitTask($upid, 600, fn (string $l) => $this->log($l, 'task'));
                 if (! $res['ok']) {
                     throw new UpdateException("Snapshot fehlgeschlagen: {$res['exitstatus']}");
@@ -103,7 +107,7 @@ class UpdateRunner
                 $this->begin('u_os');
                 $count = null;
                 $code = $this->ssh->runScript($ssh, self::osScript(), [], function (string $line) use (&$count) {
-                    if (preg_match('~^PROXAPPS_OS_COUNT=(\d+)~', $line, $m)) {
+                    if (preg_match('~^PK95PROXAPPS_OS_COUNT=(\d+)~', $line, $m)) {
                         $count = (int) $m[1];
 
                         return;
@@ -118,11 +122,11 @@ class UpdateRunner
 
                 $this->begin('u_app');
                 if ($app && $app->hasAppUpdate()) {
-                    $env = [
-                        'PROXAPPS_IP' => (string) $d->ip,
-                        'PROXAPPS_HOSTNAME' => (string) $d->hostname,
-                        'PROXAPPS_VMID' => (string) $d->vmid,
-                    ];
+                    $env = ScriptEnv::vars([
+                        'IP' => (string) $d->ip,
+                        'HOSTNAME' => (string) $d->hostname,
+                        'VMID' => (string) $d->vmid,
+                    ]);
                     foreach ((array) (((array) $d->spec)['params'] ?? []) as $k => $v) {
                         $env[$k] = (string) $v;
                     }
@@ -154,7 +158,7 @@ class UpdateRunner
                 $target = Catalog::render($tcp, $context);
                 $hp = PortProbe::parse($target);
                 if ($hp === null || ! PortProbe::wait($hp[0], $hp[1], (int) ($app->healthcheck['timeout'] ?? 120),
-                    (float) config('proxapps.retry_interval', 3))) {
+                    (float) config('pk95proxapps.retry_interval', 3))) {
                     throw new UpdateException("Port {$target} nimmt nach dem Update keine Verbindungen an.");
                 }
                 $this->log("Port {$target} erreichbar – Dienst läuft.");
@@ -244,11 +248,15 @@ class UpdateRunner
         $names = [];
         foreach ($client->lxcSnapshots($this->d->node, (int) $this->d->vmid) as $s) {
             $name = (string) ($s['name'] ?? '');
-            if (str_starts_with($name, self::SNAPSHOT_PREFIX)) {
-                $names[] = $name;
+            foreach ([self::SNAPSHOT_PREFIX, self::LEGACY_SNAPSHOT_PREFIX] as $prefix) {
+                if (str_starts_with($name, $prefix)) {
+                    $names[$name] = substr($name, strlen($prefix)); // the timestamp
+                    break;
+                }
             }
         }
-        rsort($names); // names embed the timestamp → newest first
+        arsort($names, SORT_STRING); // by timestamp, newest first, whatever the prefix
+        $names = array_keys($names);
         $obsolete = array_slice($names, $keep);
         foreach ($obsolete as $name) {
             $this->log("Lösche alten Snapshot {$name} …");
@@ -268,7 +276,7 @@ class UpdateRunner
         return <<<'BASH'
 echo "==> Paketquellen aktualisieren"
 apt-get update -q
-echo "PROXAPPS_OS_COUNT=$(apt-get -s -o Debug::NoLocking=1 dist-upgrade 2>/dev/null | grep -c '^Inst ' || true)"
+echo "PK95PROXAPPS_OS_COUNT=$(apt-get -s -o Debug::NoLocking=1 dist-upgrade 2>/dev/null | grep -c '^Inst ' || true)"
 echo "==> Pakete aktualisieren"
 apt-get -y -q -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold dist-upgrade
 apt-get -y -q autoremove
@@ -294,7 +302,7 @@ BASH;
             } catch (ConnectionException $e) {
                 $last = class_basename($e);
             }
-            usleep((int) ((float) config('proxapps.retry_interval', 3) * 1_000_000));
+            usleep((int) ((float) config('pk95proxapps.retry_interval', 3) * 1_000_000));
         } while (microtime(true) < $deadline);
         throw new UpdateException("Dienst unter {$url} nach dem Update nicht erreichbar ({$last}).");
     }

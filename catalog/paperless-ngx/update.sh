@@ -3,9 +3,14 @@
 # Paperless migrates the database itself on start.
 
 DIR=/opt/paperless
+# Settings file of a deployment from before 1.3: move it to the current name, the old name
+# stays as a link (run.sh and compose commands written back then keep working).
+if [[ -f "$DIR/proxapps.env" && ! -L "$DIR/proxapps.env" && ! -e "$DIR/pk95proxapps.env" ]]; then
+  mv "$DIR/proxapps.env" "$DIR/pk95proxapps.env" && ln -s pk95proxapps.env "$DIR/proxapps.env"
+fi
 [[ -f "$DIR/docker-compose.yml" ]] || { echo "Paperless ist nicht unter $DIR eingerichtet" >&2; exit 1; }
 cd "$DIR"
-. ./proxapps.env
+. ./pk95proxapps.env
 
 version() { docker inspect --format '{{index .Config.Labels "org.opencontainers.image.version"}}' paperless 2>/dev/null || true; }
 

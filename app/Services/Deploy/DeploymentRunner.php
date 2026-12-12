@@ -14,6 +14,7 @@ use App\Services\Ssh\DeployerKey;
 use App\Services\Ssh\SshException;
 use App\Services\Ssh\SshRunner;
 use App\Support\PortProbe;
+use App\Support\ScriptEnv;
 use Closure;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
@@ -64,12 +65,12 @@ class DeploymentRunner
 
     /**
      * Seconds the whole run may take: the job timeout minus a reserve for clean-up
-     * (optionally lower via config "proxapps.deploy_budget").
+     * (optionally lower via config "pk95proxapps.deploy_budget").
      */
     public static function budget(): int
     {
         $max = RunDeployment::TIMEOUT - self::CLEANUP_RESERVE;
-        $configured = config('proxapps.deploy_budget');
+        $configured = config('pk95proxapps.deploy_budget');
 
         return $configured !== null ? max(1, min((int) $configured, $max)) : $max;
     }
@@ -208,10 +209,10 @@ class DeploymentRunner
                 // 6. base ---------------------------------------------------------
                 $this->begin('base');
                 $baseScript = $this->baseScript();
-                $env = [
-                    'PROXAPPS_UPGRADE' => ($spec['apt_upgrade'] ?? true) ? '1' : '0',
-                    'PROXAPPS_TZ' => (string) ($spec['timezone'] ?? ''),
-                ];
+                $env = ScriptEnv::vars([
+                    'UPGRADE' => ($spec['apt_upgrade'] ?? true) ? '1' : '0',
+                    'TZ' => (string) ($spec['timezone'] ?? ''),
+                ]);
                 $code = $this->ssh->runScript($conn, $baseScript, $env, $this->outputLogger('base'),
                     $secretValues, $this->limit(1800), fn () => $this->checkCancel(), $this->warnLogger('base'));
                 if ($code !== 0) {
@@ -220,11 +221,11 @@ class DeploymentRunner
 
                 // 7. install ------------------------------------------------------
                 $this->begin('install');
-                $env = [
-                    'PROXAPPS_IP' => $ip,
-                    'PROXAPPS_HOSTNAME' => (string) $spec['hostname'],
-                    'PROXAPPS_VMID' => (string) $vmid,
-                ];
+                $env = ScriptEnv::vars([
+                    'IP' => $ip,
+                    'HOSTNAME' => (string) $spec['hostname'],
+                    'VMID' => (string) $vmid,
+                ]);
                 foreach ((array) ($spec['params'] ?? []) as $k => $v) {
                     $env[$k] = (string) $v;
                 }
@@ -242,7 +243,7 @@ class DeploymentRunner
 
             // 8. verify -----------------------------------------------------------
             $this->begin('verify');
-            // Re-read the spec: the install script may have added values (PROXAPPS_VAR lines).
+            // Re-read the spec: the install script may have added values (PK95PROXAPPS_VAR lines).
             $context = ['ip' => $ip, 'hostname' => $spec['hostname'], 'vmid' => $vmid]
                 + (array) (((array) $this->d->spec)['params'] ?? []);
             $hc = $app->healthcheck;
@@ -258,7 +259,7 @@ class DeploymentRunner
                 }
                 $this->log("Prüfe TCP-Port {$target} …");
                 if (! PortProbe::wait($hp[0], $hp[1], $this->limit((int) ($hc['timeout'] ?? 120)),
-                    (float) config('proxapps.retry_interval', 3))) {
+                    (float) config('pk95proxapps.retry_interval', 3))) {
                     throw new DeployException("Port {$target} nimmt keine Verbindungen an.");
                 }
                 $this->log("Port {$target} erreichbar – Dienst läuft.");
@@ -476,7 +477,7 @@ class DeploymentRunner
 
     private function baseScript(): string
     {
-        $path = (string) config('proxapps.base_script', resource_path('provisioning/base.sh'));
+        $path = (string) config('pk95proxapps.base_script', resource_path('provisioning/base.sh'));
         if (! is_file($path)) {
             throw new DeployException("Grundskript {$path} fehlt.");
         }
@@ -520,14 +521,14 @@ class DeploymentRunner
 
     /**
      * Like outputLogger('install'), but an install script can hand values it generated
-     * (e.g. an admin passphrase) back to ProxApps with a line "PROXAPPS_SECRET:KEY=value".
+     * (e.g. an admin passphrase) back to ProxApps with a line "PK95PROXAPPS_SECRET:KEY=value" (before 1.3: PROXAPPS_SECRET).
      * Such lines are never logged; the value is stored encrypted with the deployment's
      * secret parameters, so access.password_param can point to it.
      */
     private function installOutputLogger(): Closure
     {
         return function (string $line) {
-            if (preg_match('~^PROXAPPS_SECRET:([A-Z][A-Z0-9_]{0,40})=(.+)$~D', $line, $m)) {
+            if (preg_match('~^'.ScriptEnv::LINE_RE.'SECRET:([A-Z][A-Z0-9_]{0,40})=(.+)$~D', $line, $m)) {
                 $secrets = (array) ($this->d->secrets ?? []);
                 $secrets['params'] = array_merge((array) ($secrets['params'] ?? []), [$m[1] => trim($m[2])]);
                 $this->d->secrets = $secrets;
@@ -539,7 +540,7 @@ class DeploymentRunner
             }
             // Plain values (e.g. the access URL, which depends on the chosen TLS mode) can be
             // used as {KEY} in access.url, healthcheck.url and notes.
-            if (preg_match('~^PROXAPPS_VAR:([A-Z][A-Z0-9_]{0,40})=(.*)$~D', $line, $m)) {
+            if (preg_match('~^'.ScriptEnv::LINE_RE.'VAR:([A-Z][A-Z0-9_]{0,40})=(.*)$~D', $line, $m)) {
                 $spec = (array) $this->d->spec;
                 $spec['params'] = array_merge((array) ($spec['params'] ?? []), [$m[1] => mb_substr(trim($m[2]), 0, 500)]);
                 $this->d->spec = $spec;
@@ -603,7 +604,7 @@ class DeploymentRunner
 
     private function pause(): void
     {
-        $interval = (float) config('proxapps.retry_interval', 3);
+        $interval = (float) config('pk95proxapps.retry_interval', 3);
         if ($interval > 0) {
             usleep((int) ($interval * 1_000_000));
         }

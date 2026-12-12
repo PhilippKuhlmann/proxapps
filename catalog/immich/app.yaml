@@ -62,7 +62,7 @@ ports:
 install: install.sh
 updates:
   script: update.sh
-  installed_version: ". /opt/immich/proxapps.env && curl -sf http://127.0.0.1:$WEB_PORT/api/server/version | jq -r '\"v\\(.major).\\(.minor).\\(.patch)\"'"
+  installed_version: "f=/opt/immich/pk95proxapps.env; [ -f $f ] || f=/opt/immich/proxapps.env; . $f && curl -sf http://127.0.0.1:$WEB_PORT/api/server/version | jq -r '\"v\\(.major).\\(.minor).\\(.patch)\"'"
   latest_version:
     url: https://api.github.com/repos/immich-app/immich/releases/latest
     json: tag_name

@@ -12,7 +12,7 @@ use RuntimeException;
  */
 class DeployerKey
 {
-    public const COMMENT = 'proxapps-deployer';
+    public const COMMENT = 'pk95proxapps-deployer';
 
     private ?PrivateKey $key = null;
 
@@ -23,7 +23,7 @@ class DeployerKey
 
     public function path(): string
     {
-        return $this->path ?? (string) config('proxapps.ssh_key_path', storage_path('app/private/ssh/id_ed25519'));
+        return $this->path ?? (string) config('pk95proxapps.ssh_key_path', storage_path('app/private/ssh/id_ed25519'));
     }
 
     /**

@@ -13,7 +13,7 @@
                     <x-input.feldname for="code" value="Einrichtungscode" />
                     <x-input.text id="code" feld="code" name="code" type="text" required autofocus
                         autocomplete="off" spellcheck="false" class="mt-1.5 block w-full font-mono uppercase" />
-                    <p class="mt-1.5 text-xs text-gray-500 dark:text-gray-400">Steht im Container-Log: docker logs proxapps</p>
+                    <p class="mt-1.5 text-xs text-gray-500 dark:text-gray-400">Steht im Container-Log: docker logs pk95-proxapps</p>
                     <x-input.fehler feld="code" class="mt-2" />
                 </div>
             @endif

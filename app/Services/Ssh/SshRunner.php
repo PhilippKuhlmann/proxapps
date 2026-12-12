@@ -37,7 +37,7 @@ class SshRunner
     {
         $expected = array_values(array_unique(array_filter(array_map([static::class, 'normalizeFingerprint'], $hostKeys))));
         $deadline = microtime(true) + $timeout;
-        $interval = (float) config('proxapps.retry_interval', 3);
+        $interval = (float) config('pk95proxapps.retry_interval', 3);
         $attempt = 0;
         $last = 'Zeitüberschreitung';
 
@@ -143,7 +143,7 @@ class SshRunner
         ?callable $tick = null, ?callable $onWarn = null): int
     {
         $timeout = max(1, $timeout);
-        $dir = '/root/.proxapps-'.bin2hex(random_bytes(8));
+        $dir = '/root/.pk95proxapps-'.bin2hex(random_bytes(8));
         $qdir = escapeshellarg($dir);
 
         $envFile = '';

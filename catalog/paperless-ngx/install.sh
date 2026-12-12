@@ -5,6 +5,11 @@
 
 WEB_PORT="${WEB_PORT:-8000}"
 DIR=/opt/paperless
+# Settings file of a deployment from before 1.3: move it to the current name, the old name
+# stays as a link (run.sh and compose commands written back then keep working).
+if [[ -f "$DIR/proxapps.env" && ! -L "$DIR/proxapps.env" && ! -e "$DIR/pk95proxapps.env" ]]; then
+  mv "$DIR/proxapps.env" "$DIR/pk95proxapps.env" && ln -s pk95proxapps.env "$DIR/proxapps.env"
+fi
 
 (( ${#ADMIN_PASS} >= 10 )) || { echo "ADMIN_PASS muss mindestens 10 Zeichen lang sein" >&2; exit 1; }
 
@@ -42,8 +47,8 @@ if [[ ! -f "$DIR/secrets.env" ]]; then
 fi
 . "$DIR/secrets.env"
 
-hosts="${PROXAPPS_IP},${PROXAPPS_HOSTNAME},localhost,127.0.0.1"
-origins="http://${PROXAPPS_IP}:${WEB_PORT}"
+hosts="${PK95PROXAPPS_IP},${PK95PROXAPPS_HOSTNAME},localhost,127.0.0.1"
+origins="http://${PK95PROXAPPS_IP}:${WEB_PORT}"
 if [[ -n "${PAPERLESS_URL:-}" ]]; then
   url_host="${PAPERLESS_URL#*://}"; url_host="${url_host%%[:/]*}"
   hosts="${hosts},${url_host}"
@@ -72,7 +77,7 @@ umask 077
     echo "PAPERLESS_TIKA_GOTENBERG_ENDPOINT=http://gotenberg:3000"
   fi
 } > "$DIR/paperless.env"
-printf 'WEB_PORT=%s\nOFFICE=%s\n' "$WEB_PORT" "$office" > "$DIR/proxapps.env"
+printf 'WEB_PORT=%s\nOFFICE=%s\n' "$WEB_PORT" "$office" > "$DIR/pk95proxapps.env"
 
 cat > "$DIR/docker-compose.yml" <<YAML
 # Written by ProxApps (catalog paperless-ngx). Data lives in /opt/paperless.

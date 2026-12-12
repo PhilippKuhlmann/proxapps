@@ -3,6 +3,11 @@
 # Env: RELAY_HOST (optional)
 
 DIR=/opt/rustdesk
+# Settings file of a deployment from before 1.3: move it to the current name, the old name
+# stays as a link (run.sh and compose commands written back then keep working).
+if [[ -f "$DIR/proxapps.env" && ! -L "$DIR/proxapps.env" && ! -e "$DIR/pk95proxapps.env" ]]; then
+  mv "$DIR/proxapps.env" "$DIR/pk95proxapps.env" && ln -s pk95proxapps.env "$DIR/proxapps.env"
+fi
 TAG=1
 
 if [[ -n "${RELAY_HOST:-}" && ! "$RELAY_HOST" =~ ^[A-Za-z0-9.-]+(:[0-9]+)?$ ]]; then
@@ -27,13 +32,13 @@ install -d -m 0750 "$DIR"
 install -d -m 0700 "$DIR/data"
 
 # Address the clients enter as "ID server" and "relay server".
-server="${RELAY_HOST:-${PROXAPPS_IP}}"
-# An existing proxapps.env (re-deploy) keeps the image tag that update.sh may have raised.
-if [[ -f "$DIR/proxapps.env" ]]; then
-  TAG="$(sed -n 's/^RUSTDESK_TAG=//p' "$DIR/proxapps.env")"
+server="${RELAY_HOST:-${PK95PROXAPPS_IP}}"
+# An existing pk95proxapps.env (re-deploy) keeps the image tag that update.sh may have raised.
+if [[ -f "$DIR/pk95proxapps.env" ]]; then
+  TAG="$(sed -n 's/^RUSTDESK_TAG=//p' "$DIR/pk95proxapps.env")"
   TAG="${TAG:-1}"
 fi
-printf 'RUSTDESK_TAG=%s\nRELAY_HOST=%s\n' "$TAG" "$server" > "$DIR/proxapps.env"
+printf 'RUSTDESK_TAG=%s\nRELAY_HOST=%s\n' "$TAG" "$server" > "$DIR/pk95proxapps.env"
 
 cat > "$DIR/docker-compose.yml" <<'YAML'
 # Written by ProxApps (catalog rustdesk-server). Keys and database live in /opt/rustdesk/data.
@@ -58,9 +63,9 @@ YAML
 
 cd "$DIR"
 echo "==> Lade das Image rustdesk/rustdesk-server:${TAG}"
-docker compose --env-file proxapps.env pull -q
+docker compose --env-file pk95proxapps.env pull -q
 echo "==> Starte hbbs und hbbr"
-docker compose --env-file proxapps.env up -d
+docker compose --env-file pk95proxapps.env up -d
 
 # hbbs creates the key pair on its first start.
 for _ in $(seq 1 60); do
@@ -68,17 +73,17 @@ for _ in $(seq 1 60); do
   sleep 2
 done
 [[ -s "$DIR/data/id_ed25519.pub" ]] \
-  || { echo "hbbs hat keinen Schlüssel erzeugt" >&2; docker compose --env-file proxapps.env logs --tail 40 >&2; exit 1; }
+  || { echo "hbbs hat keinen Schlüssel erzeugt" >&2; docker compose --env-file pk95proxapps.env logs --tail 40 >&2; exit 1; }
 for port in 21115 21116 21117; do
   for _ in $(seq 1 30); do
     (exec 3<>"/dev/tcp/127.0.0.1/${port}") 2>/dev/null && break
     sleep 2
   done
   (exec 3<>"/dev/tcp/127.0.0.1/${port}") 2>/dev/null \
-    || { echo "Port ${port} ist nicht offen" >&2; docker compose --env-file proxapps.env logs --tail 40 >&2; exit 1; }
+    || { echo "Port ${port} ist nicht offen" >&2; docker compose --env-file pk95proxapps.env logs --tail 40 >&2; exit 1; }
 done
 
 # The public key is not secret: every client needs it.
-echo "PROXAPPS_VAR:SERVER_ADDRESS=${server}"
-echo "PROXAPPS_VAR:PUBLIC_KEY=$(tr -d '\n' < "$DIR/data/id_ed25519.pub")"
+echo "PK95PROXAPPS_VAR:SERVER_ADDRESS=${server}"
+echo "PK95PROXAPPS_VAR:PUBLIC_KEY=$(tr -d '\n' < "$DIR/data/id_ed25519.pub")"
 echo "==> RustDesk Server läuft (ID-Server und Relay: ${server})"

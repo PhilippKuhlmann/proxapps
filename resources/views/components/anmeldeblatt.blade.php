@@ -22,7 +22,7 @@
                     font-mono text-[11px] uppercase tracking-[0.15em] text-gray-500
                     dark:border-gray-700 dark:text-gray-400">
             <span>{{ $kopf }}</span>
-            <span class="normal-case">{{ $version ?? 'v'.config('proxapps.version', '1.0.0') }}</span>
+            <span class="normal-case">{{ $version ?? 'v'.config('pk95proxapps.version', '1.0.0') }}</span>
         </div>
 
         <div class="px-6 py-8">

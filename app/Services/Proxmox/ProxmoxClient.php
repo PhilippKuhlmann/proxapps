@@ -446,7 +446,7 @@ class ProxmoxClient
         $started = microtime(true);
         $seen = 0;
         $lines = [];
-        $interval = (float) config('proxapps.poll_interval', 1.5);
+        $interval = (float) config('pk95proxapps.poll_interval', 1.5);
 
         while (true) {
             $status = $this->taskStatus($node, $upid);
