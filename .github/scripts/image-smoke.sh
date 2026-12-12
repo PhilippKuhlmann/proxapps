@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# Smoke test of a freshly built image, run on pull requests:
+#   1. standalone: starts, /up answers, Docker reports "healthy", the first-run page and code exist
+#   2. PK95 Core mode: /core/health, /core/manifest with the service token (and 401 without)
+#   3. upgrade: the last release on a volume, then this image on the same volume
+# Usage: image-smoke.sh <image> <expected version> [<previous image>]
+set -euo pipefail
+
+image="$1"
+version="$2"
+previous="${3:-}"
+token="$(openssl rand -hex 24)"
+containers=()
+
+cleanup() {
+  status=$?
+  if [[ $status -ne 0 ]]; then
+    for c in "${containers[@]}"; do
+      echo "::group::docker logs $c" >&2
+      docker logs --tail 100 "$c" >&2 || true
+      echo "::endgroup::" >&2
+    done
+  fi
+  for c in "${containers[@]}"; do docker rm -f "$c" >/dev/null 2>&1 || true; done
+  docker volume rm -f pk95proxapps-smoke >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+
+start() { # name port image [docker run args…]
+  local name="$1" port="$2" img="$3"
+  shift 3
+  containers+=("$name")
+  docker run -d --name "$name" -p "127.0.0.1:${port}:8080" "$@" "$img" >/dev/null
+}
+
+wait_for() { # url
+  for _ in $(seq 1 60); do
+    curl -sf -o /dev/null --max-time 3 "$1" && return 0
+    sleep 2
+  done
+  echo "Keine Antwort von $1" >&2
+  return 1
+}
+
+echo "==> Eigenständig"
+start smoke-standalone 18081 "$image" -e APP_URL=http://127.0.0.1:18081
+wait_for http://127.0.0.1:18081/up
+page="$(curl -sfL http://127.0.0.1:18081/)"
+grep -q "PK95 ProxApps" <<<"$page" || { echo "Startseite ohne Titel" >&2; exit 1; }
+docker logs smoke-standalone 2>&1 | grep -q '==> Einrichtungscode: '
+for _ in $(seq 1 30); do
+  health="$(docker inspect --format '{{.State.Health.Status}}' smoke-standalone)"
+  [[ "$health" == healthy ]] && break
+  sleep 5
+done
+[[ "$health" == healthy ]] || { echo "Docker-Healthcheck: $health" >&2; exit 1; }
+
+echo "==> Unter PK95 Core"
+start smoke-core 18082 "$image" -e PK95_CORE_MODE=1 -e PK95_CORE_URL=http://127.0.0.1:9 -e PK95_CORE_TOKEN="$token"
+wait_for http://127.0.0.1:18082/core/health
+curl -sf http://127.0.0.1:18082/core/health | jq -e '.ok == true' >/dev/null
+curl -sf -H "Authorization: Bearer $token" http://127.0.0.1:18082/core/manifest \
+  | jq -e --arg v "$version" '.id == "proxapps" and .version == $v' >/dev/null
+code="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18082/core/manifest)"
+[[ "$code" == 401 ]] || { echo "Manifest ohne Token: HTTP $code" >&2; exit 1; }
+
+if [[ -n "$previous" ]]; then
+  echo "==> Update von $previous"
+  docker volume create pk95proxapps-smoke >/dev/null
+  docker pull -q "$previous" >/dev/null
+  start smoke-previous 18083 "$previous" -v pk95proxapps-smoke:/app/storage -e APP_URL=http://127.0.0.1:18083
+  wait_for http://127.0.0.1:18083/up
+  key_before="$(docker exec smoke-previous cat /app/storage/app/private/app.key)"
+  docker rm -f smoke-previous >/dev/null
+  start smoke-upgraded 18083 "$image" -v pk95proxapps-smoke:/app/storage -e APP_URL=http://127.0.0.1:18083
+  wait_for http://127.0.0.1:18083/up
+  key_after="$(docker exec smoke-upgraded cat /app/storage/app/private/app.key)"
+  [[ "$key_before" == "$key_after" ]] || { echo "Anwendungsschlüssel nach dem Update anders" >&2; exit 1; }
+  migrations="$(docker exec -u www-data smoke-upgraded php artisan migrate:status --no-interaction)"
+if grep -q Pending <<<"$migrations"; then echo "Offene Migrationen nach dem Update" >&2; exit 1; fi
+fi
+
+echo "==> Image in Ordnung"

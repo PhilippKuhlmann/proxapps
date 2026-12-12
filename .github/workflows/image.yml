@@ -31,9 +31,10 @@ jobs:
       - run: php artisan test
       - run: vendor/bin/pint --test
 
+  # Pull requests build the image too (without login or push), start it and check it,
+  # so a broken Dockerfile or entrypoint shows before the release tag.
   image:
     needs: test
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -42,6 +43,7 @@ jobs:
           fetch-depth: 0
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
+        if: github.event_name != 'pull_request'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -72,15 +74,24 @@ jobs:
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=sha,format=short
+            type=raw,value=smoke,enable=${{ github.event_name == 'pull_request' }}
           labels: |
             org.opencontainers.image.version=${{ steps.version.outputs.version }}
       - uses: docker/build-push-action@v6
         with:
           context: .
           platforms: linux/amd64
-          push: true
+          push: ${{ github.event_name != 'pull_request' }}
+          load: ${{ github.event_name == 'pull_request' }}
           build-args: VERSION=${{ steps.version.outputs.version }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - name: Smoke test (start, health, Core mode, update from the last release)
+        if: github.event_name == 'pull_request'
+        run: |
+          previous="$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)"
+          .github/scripts/image-smoke.sh ghcr.io/philippkuhlmann/pk95-proxapps:smoke \
+            "${{ steps.version.outputs.version }}" \
+            ${previous:+ghcr.io/philippkuhlmann/pk95-proxapps:${previous#v}}
