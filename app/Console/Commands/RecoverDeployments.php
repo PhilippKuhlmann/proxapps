@@ -13,10 +13,13 @@ use Illuminate\Console\Command;
  * Deployments that were running when the process died can never finish. Run on container start.
  * Queued deployments are left alone: their job is still in the jobs table and runs after the restart.
  */
-#[Signature('proxapps:recover')]
+#[Signature('pk95proxapps:recover')]
 #[Description('Markiert unterbrochene Deployments (running) als fehlgeschlagen.')]
 class RecoverDeployments extends Command
 {
+    /** Name before 1.3, kept for scripts that still call it. */
+    protected $aliases = ['proxapps:recover'];
+
     public const MESSAGE = 'Abgebrochen: ProxApps wurde während des Ausrollens neu gestartet.';
 
     public function handle(): int

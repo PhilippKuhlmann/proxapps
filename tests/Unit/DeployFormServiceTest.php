@@ -43,7 +43,7 @@ class DeployFormServiceTest extends TestCase
             'profile_id' => '', 'net_mode' => 'static', 'ip' => '192.0.2.53', 'prefix' => '24',
             'gateway' => '192.0.2.1', 'bridge' => 'vmbr0', 'vlan' => '', 'dns' => '192.0.2.1, 2001:db8::1',
             'searchdomain' => 'lan.test', 'firewall' => '1', 'unprivileged' => '1', 'nesting' => 'on',
-            'onboot' => true, 'tags' => 'proxapps', 'root_password' => '', 'ssh_keys' => '',
+            'onboot' => true, 'tags' => 'pk95proxapps', 'root_password' => '', 'ssh_keys' => '',
             'apt_upgrade' => '1', 'destroy_on_failure' => '',
             'param_ADMIN_USER' => 'admin', 'param_ADMIN_PASS' => '', 'param_WEB_PORT' => '80',
         ], $overrides);
@@ -244,7 +244,7 @@ class DeployFormServiceTest extends TestCase
         $this->assertSame(250, $d['vlan']);
         $this->assertSame('adguard', $d['hostname']);
         $this->assertSame(512, $d['memory']);
-        $this->assertSame('proxapps', $d['tags']);
+        $this->assertSame('pk95proxapps', $d['tags']);
         $this->assertSame('ssh-ed25519 AAAA me', $d['ssh_keys']);
         $this->assertTrue($d['apt_upgrade']);
         $this->assertSame(['ADMIN_USER' => 'admin', 'ADMIN_PASS' => '', 'WEB_PORT' => 80], $d['params']);

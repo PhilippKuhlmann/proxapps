@@ -24,7 +24,8 @@ fi
 : > .env
 for key in APP_NAME APP_ENV APP_DEBUG APP_URL APP_KEY APP_LOCALE LOG_CHANNEL LOG_LEVEL \
            DB_CONNECTION DB_DATABASE SESSION_DRIVER SESSION_LIFETIME SESSION_SECURE_COOKIE QUEUE_CONNECTION \
-           DB_QUEUE_RETRY_AFTER CACHE_STORE PROXAPPS_CATALOG PROXAPPS_VERSION TRUSTED_PROXIES TZ \
+           DB_QUEUE_RETRY_AFTER CACHE_STORE PK95PROXAPPS_CATALOG PK95PROXAPPS_VERSION TRUSTED_PROXIES TZ \
+           PROXAPPS_CATALOG \
            PK95_CORE_MODE PK95_CORE_URL PK95_CORE_TOKEN; do
     eval "value=\${$key-}"
     [ -n "$value" ] && printf '%s="%s"\n' "$key" "$value" >> .env
@@ -36,9 +37,9 @@ chmod 640 .env && chown root:www-data .env
 php artisan package:discover --no-interaction >/dev/null
 echo "==> Migrationen"
 php artisan migrate --force --no-interaction
-php artisan proxapps:recover --no-interaction || true
+php artisan pk95proxapps:recover --no-interaction || true
 # First run (no account yet): one-time code for the setup page, file 0600 in the volume.
-php artisan proxapps:setup-token --no-interaction
+php artisan pk95proxapps:setup-token --no-interaction
 php artisan config:cache --no-interaction >/dev/null
 php artisan route:cache --no-interaction >/dev/null
 php artisan view:cache --no-interaction >/dev/null

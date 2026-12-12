@@ -15,7 +15,10 @@ class ContainerManager
 {
     public const ACTIONS = ['start', 'shutdown', 'stop', 'reboot'];
 
-    public const TAG = 'proxapps';
+    public const TAG = 'pk95proxapps';
+
+    /** Tag of containers created before 1.3; they stay ProxApps' own. */
+    public const LEGACY_TAG = 'proxapps';
 
     public function __construct(private Ipam $ipam) {}
 
@@ -25,6 +28,12 @@ class ContainerManager
     public static function deploymentTag(Deployment|int $d): string
     {
         return self::TAG.'-d'.($d instanceof Deployment ? $d->id : $d);
+    }
+
+    /** The deployment tag of containers created before 1.3 ("proxapps-dN"). */
+    public static function legacyDeploymentTag(Deployment|int $d): string
+    {
+        return self::LEGACY_TAG.'-d'.($d instanceof Deployment ? $d->id : $d);
     }
 
     /**
@@ -38,14 +47,15 @@ class ContainerManager
     /**
      * Ownership rule – a container belongs to deployment #N only when ALL of these hold:
      *  - its hostname equals the deployment's hostname,
-     *  - it carries the tag "proxapps",
-     *  - it carries the deployment-unique tag "proxapps-dN", or (fallback for a container whose
-     *    tags could not be completed) its description contains "Deployment #N".
+     *  - it carries the tag "pk95proxapps" (containers from before 1.3: "proxapps"),
+     *  - it carries the deployment-unique tag "pk95proxapps-dN" (before 1.3: "proxapps-dN"), or
+     *    (fallback for a container whose tags could not be completed) its description contains
+     *    "Deployment #N".
      *
-     * VMIDs are derived from the IP and therefore get reused: hostname + "proxapps" alone would
-     * let an old entry stop or delete a newer container that took over the same VMID.
-     * Containers created before this rule (no "proxapps-dN" tag) are no longer managed; adding
-     * the tag in Proxmox re-enables it.
+     * VMIDs are derived from the IP and therefore get reused: hostname + "pk95proxapps" alone
+     * would let an old entry stop or delete a newer container that took over the same VMID.
+     * Containers without a deployment tag are no longer managed; adding the tag in Proxmox
+     * re-enables it.
      */
     public static function owned(ProxmoxClient $client, Deployment $d): bool
     {
@@ -64,10 +74,11 @@ class ContainerManager
     public static function ownedConfig(array $cfg, Deployment $d): bool
     {
         $tags = array_map('strtolower', preg_split('~[;,\s]+~', (string) ($cfg['tags'] ?? '')) ?: []);
-        if (($cfg['hostname'] ?? null) !== $d->hostname || ! in_array(self::TAG, $tags, true)) {
+        $base = in_array(self::TAG, $tags, true) || in_array(self::LEGACY_TAG, $tags, true);
+        if (($cfg['hostname'] ?? null) !== $d->hostname || ! $base) {
             return false;
         }
-        if (in_array(static::deploymentTag($d), $tags, true)) {
+        if (in_array(static::deploymentTag($d), $tags, true) || in_array(static::legacyDeploymentTag($d), $tags, true)) {
             return true;
         }
 

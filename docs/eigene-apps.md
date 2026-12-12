@@ -5,7 +5,7 @@ Jede App im Katalog ist ein Ordner `catalog/<id>/`. Vorlage: `catalog/adguard-ho
 | Datei | Inhalt |
 |---|---|
 | `app.yaml` | Name, Beschreibung, Kategorie, `resources` (cores/memory/swap/disk), `parameters`, `ports`, `healthcheck`, `proxy`, `access`, `notes`, optional `updates` |
-| `install.sh` | läuft als root per SSH im Container mit `set -euo pipefail`; Parameter kommen als Umgebungsvariablen, dazu `PROXAPPS_IP`, `PROXAPPS_HOSTNAME`, `PROXAPPS_VMID` |
+| `install.sh` | läuft als root per SSH im Container mit `set -euo pipefail`; Parameter kommen als Umgebungsvariablen, dazu `PK95PROXAPPS_IP`, `PK95PROXAPPS_HOSTNAME`, `PK95PROXAPPS_VMID` |
 | `update.sh` | optional, für [zentrale Updates](updates.md); bekommt dieselben Variablen |
 | `icon.svg` | optionales Icon |
 
@@ -28,9 +28,11 @@ Typen: `text`, `password`, `number`, `boolean` (Wert `1`/`0`) und `select`.
 
 Das Skript kann Werte an ProxApps zurückgeben, je eine Zeile auf der Standardausgabe:
 
-- `PROXAPPS_SECRET:KEY=wert` wird verschlüsselt gespeichert, z. B. ein erzeugtes Admin-Passwort.
-- `PROXAPPS_VAR:KEY=wert` wird zu den Parametern des Deployments gespeichert und steht danach als
+- `PK95PROXAPPS_SECRET:KEY=wert` wird verschlüsselt gespeichert, z. B. ein erzeugtes Admin-Passwort.
+- `PK95PROXAPPS_VAR:KEY=wert` wird zu den Parametern des Deployments gespeichert und steht danach als
   `{KEY}` zur Verfügung, z. B. in `access.url`.
+
+Kataloge aus Versionen vor 1.3, die `PROXAPPS_…` lesen oder ausgeben, laufen unverändert weiter.
 
 ## Unter PK95 Core
 
@@ -47,5 +49,5 @@ Statt des mitgelieferten Katalogs kann ein eigener Ordner eingebunden werden:
     volumes:
       - ./catalog:/catalog:ro
     environment:
-      PROXAPPS_CATALOG: /catalog
+      PK95PROXAPPS_CATALOG: /catalog
 ```

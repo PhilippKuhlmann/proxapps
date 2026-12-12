@@ -142,7 +142,7 @@ class SshRunnerTest extends TestCase
     {
         parent::setUp();
         $this->dir = sys_get_temp_dir().'/proxapps-ssh-'.bin2hex(random_bytes(4));
-        config(['proxapps.retry_interval' => 0]);
+        config(['pk95proxapps.retry_interval' => 0]);
     }
 
     protected function tearDown(): void
@@ -234,7 +234,7 @@ class SshRunnerTest extends TestCase
         $this->assertGreaterThanOrEqual(4, $ticks); // also on reads without output
         $dir = null;
         foreach ($ssh->execs as $cmd) {
-            if (preg_match("~^setsid -w timeout --kill-after=15 1800 bash '(/root/\\.proxapps-[0-9a-f]{16})'/run\\.sh 2>&1$~", $cmd, $m)) {
+            if (preg_match("~^setsid -w timeout --kill-after=15 1800 bash '(/root/\\.pk95proxapps-[0-9a-f]{16})'/run\\.sh 2>&1$~", $cmd, $m)) {
                 $dir = $m[1];
             }
         }
@@ -276,7 +276,7 @@ class SshRunnerTest extends TestCase
 
         $this->assertTrue($ssh->wasReset);
         $n = count($ssh->execs);
-        $this->assertMatchesRegularExpression("~^pkill -f '\\[/\\]root/\\.proxapps-[0-9a-f]{16}/run\\.sh'; true$~", $ssh->execs[$n - 2]);
+        $this->assertMatchesRegularExpression("~^pkill -f '\\[/\\]root/\\.pk95proxapps-[0-9a-f]{16}/run\\.sh'; true$~", $ssh->execs[$n - 2]);
         $this->assertStringStartsWith('rm -rf ', $ssh->execs[$n - 1]);
     }
 
@@ -327,7 +327,7 @@ class SshRunnerTest extends TestCase
 
         $this->assertSame(0, $code);
         $this->assertCount(1, $warnings);
-        $this->assertStringStartsWith('Aufräumen im Container fehlgeschlagen (/root/.proxapps-', $warnings[0]);
+        $this->assertStringStartsWith('Aufräumen im Container fehlgeschlagen (/root/.pk95proxapps-', $warnings[0]);
         $this->assertStringContainsString('Please close the channel', $warnings[0]);
     }
 }

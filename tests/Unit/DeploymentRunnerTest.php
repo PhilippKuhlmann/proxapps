@@ -53,9 +53,9 @@ class DeploymentRunnerTest extends TestCase
         parent::setUp();
         $this->keyDir = sys_get_temp_dir().'/proxapps-runner-'.bin2hex(random_bytes(4));
         config([
-            'proxapps.ssh_key_path' => $this->keyDir.'/id_ed25519',
-            'proxapps.poll_interval' => 0,
-            'proxapps.retry_interval' => 0,
+            'pk95proxapps.ssh_key_path' => $this->keyDir.'/id_ed25519',
+            'pk95proxapps.poll_interval' => 0,
+            'pk95proxapps.retry_interval' => 0,
         ]);
         Http::preventStrayRequests();
         Process::fake(['*' => Process::result(exitCode: 1)]); // nothing answers ping
@@ -112,7 +112,7 @@ class DeploymentRunnerTest extends TestCase
      */
     private function ownedConfig(Deployment $d, array $overrides = []): array
     {
-        return array_merge(['hostname' => 'adguard', 'tags' => "adblock;dns;proxapps;proxapps-d{$d->id}"], $overrides);
+        return array_merge(['hostname' => 'adguard', 'tags' => "adblock;dns;pk95proxapps;pk95proxapps-d{$d->id}"], $overrides);
     }
 
     private function expectProxmoxUntilStart(Deployment $d, bool $startOk = true, bool $tagging = true): void
@@ -135,8 +135,8 @@ class DeploymentRunnerTest extends TestCase
         if ($tagging) {
             $this->pve->shouldReceive('lxcSetConfig')->withArgs(
                 fn (string $node, int $id, array $p) => $node === 'pve1' && $id === $vmid
-                    && in_array('proxapps', explode(';', $p['tags']), true)
-                    && in_array("proxapps-d{$d->id}", explode(';', $p['tags']), true)
+                    && in_array('pk95proxapps', explode(';', $p['tags']), true)
+                    && in_array("pk95proxapps-d{$d->id}", explode(';', $p['tags']), true)
             );
         }
         $this->pve->shouldReceive('lxcAction')->with('pve1', $vmid, 'start')->andReturn('UPID:pve1:start');
@@ -215,7 +215,7 @@ class DeploymentRunnerTest extends TestCase
             'Container läuft.', '── Netzwerk & SSH', 'Verbinde per SSH mit root@192.0.2.53 …', 'SSH-Verbindung steht.',
             '── Grundsystem', '── App installieren', '── Funktionsprüfung', 'Prüfe http://192.0.2.53:80/login.html …',
             'Antwort HTTP 200 – Dienst erreichbar.', '✔ AdGuard Home ist bereit: http://192.0.2.53:80/',
-            'using password ••••••', 'Tags gesetzt: proxapps, proxapps-d'.$d->id.', dns, adblock',
+            'using password ••••••', 'Tags gesetzt: pk95proxapps, pk95proxapps-d'.$d->id.', dns, adblock',
             'Erwartete SSH-Hostschlüssel: SHA256:'.self::FP_ED25519.', SHA256:'.self::FP_RSA] as $expected) {
             $this->assertContains($expected, $messages);
         }
@@ -223,10 +223,16 @@ class DeploymentRunnerTest extends TestCase
         $this->assertSame(8, $d->logs()->where('level', 'step')->count());
 
         [$base, $install] = $this->scripts;
-        $this->assertSame(['PROXAPPS_UPGRADE' => '1', 'PROXAPPS_TZ' => 'Europe/Berlin'], $base['env']);
+        // current names, plus the names from before 1.3 for older custom catalogs
+        $this->assertSame([
+            'PK95PROXAPPS_UPGRADE' => '1', 'PROXAPPS_UPGRADE' => '1',
+            'PK95PROXAPPS_TZ' => 'Europe/Berlin', 'PROXAPPS_TZ' => 'Europe/Berlin',
+        ], $base['env']);
         $this->assertStringContainsString('apt', $base['script']);
         $this->assertSame([
-            'PROXAPPS_IP' => '192.0.2.53', 'PROXAPPS_HOSTNAME' => 'adguard', 'PROXAPPS_VMID' => (string) $d->vmid,
+            'PK95PROXAPPS_IP' => '192.0.2.53', 'PROXAPPS_IP' => '192.0.2.53',
+            'PK95PROXAPPS_HOSTNAME' => 'adguard', 'PROXAPPS_HOSTNAME' => 'adguard',
+            'PK95PROXAPPS_VMID' => (string) $d->vmid, 'PROXAPPS_VMID' => (string) $d->vmid,
             'ADMIN_USER' => 'admin', 'WEB_PORT' => '80', 'ADMIN_PASS' => 'Secret123456',
         ], $install['env']);
         $this->assertStringContainsString('AdGuard', $install['script']);
@@ -255,7 +261,7 @@ class DeploymentRunnerTest extends TestCase
 
     public function test_step_limits_are_clamped_to_the_overall_deadline(): void
     {
-        config(['proxapps.deploy_budget' => 100]);
+        config(['pk95proxapps.deploy_budget' => 100]);
         $d = $this->deployment();
         $this->expectProxmoxUntilStart($d);
         $conn = Mockery::mock(SSH2::class)->shouldIgnoreMissing();
@@ -278,17 +284,17 @@ class DeploymentRunnerTest extends TestCase
             $this->assertLessThanOrEqual(100, $wait['timeout']);
         }
         $this->assertSame(7200 - 300, (function () {
-            config(['proxapps.deploy_budget' => null]);
+            config(['pk95proxapps.deploy_budget' => null]);
 
             return DeploymentRunner::budget();
         })());
-        config(['proxapps.deploy_budget' => 999999]);
+        config(['pk95proxapps.deploy_budget' => 999999]);
         $this->assertSame(6900, DeploymentRunner::budget());
     }
 
     public function test_exhausted_deadline_fails_the_deployment(): void
     {
-        config(['proxapps.deploy_budget' => 1]);
+        config(['pk95proxapps.deploy_budget' => 1]);
         $d = $this->deployment();
         $this->pve->shouldReceive('vmidFree')->andReturnUsing(function () {
             usleep(1_100_000);
@@ -337,7 +343,7 @@ class DeploymentRunnerTest extends TestCase
         $this->assertSame('cancelled', $d->status);
         $this->assertSame(['container_created' => true], $d->result);
         $messages = $this->messages($d);
-        $this->assertContains('Tags gesetzt: proxapps, proxapps-d'.$d->id.', dns, adblock', $messages);
+        $this->assertContains('Tags gesetzt: pk95proxapps, pk95proxapps-d'.$d->id.', dns, adblock', $messages);
         $this->assertContains("Container {$d->vmid} bleibt zur Fehlersuche bestehen.", $messages);
     }
 
@@ -361,7 +367,7 @@ class DeploymentRunnerTest extends TestCase
         $this->assertSame('create', $d->step);
         $this->assertSame(['container_created' => true, 'container_removed' => true], $d->result);
         $messages = $this->messages($d);
-        $this->assertContains('Tags nachträglich gesetzt: proxapps, proxapps-d'.$d->id.', dns, adblock', $messages);
+        $this->assertContains('Tags nachträglich gesetzt: pk95proxapps, pk95proxapps-d'.$d->id.', dns, adblock', $messages);
         $this->assertContains('Container entfernt.', $messages);
     }
 
@@ -472,7 +478,7 @@ class DeploymentRunnerTest extends TestCase
         $d = $this->deployment(['destroy_on_failure' => true]);
         $this->expectProxmoxUntilStart($d, startOk: false);
         $this->pve->shouldReceive('lxcConfig')->andReturn(
-            ['hostname' => 'adguard', 'tags' => 'proxapps;proxapps-d999', 'description' => 'Deployment #999']);
+            ['hostname' => 'adguard', 'tags' => 'pk95proxapps;pk95proxapps-d999', 'description' => 'Deployment #999']);
         $this->pve->shouldNotReceive('lxcDestroy');
 
         app(DeploymentRunner::class)->run($d);
@@ -525,7 +531,7 @@ class DeploymentRunnerTest extends TestCase
     public function test_container_manager_guards_ownership(): void
     {
         $d = $this->deployment([], ['status' => 'success']);
-        $this->pve->shouldReceive('lxcConfig')->with('pve1', $d->vmid)->andReturn(['hostname' => 'other', 'tags' => 'proxapps']);
+        $this->pve->shouldReceive('lxcConfig')->with('pve1', $d->vmid)->andReturn(['hostname' => 'other', 'tags' => 'pk95proxapps']);
         $this->pve->shouldNotReceive('lxcDestroy');
         $this->pve->shouldNotReceive('lxcAction');
         $manager = app(ContainerManager::class);
@@ -591,7 +597,7 @@ class DeploymentRunnerTest extends TestCase
     {
         // Same VMID and hostname, but tagged by another deployment → must not be touched.
         $d = $this->deployment([], ['status' => 'success']);
-        $this->pve->shouldReceive('lxcConfig')->andReturn(['hostname' => 'adguard', 'tags' => 'proxapps;proxapps-d'.($d->id + 1)]);
+        $this->pve->shouldReceive('lxcConfig')->andReturn(['hostname' => 'adguard', 'tags' => 'pk95proxapps;pk95proxapps-d'.($d->id + 1)]);
         $this->pve->shouldNotReceive('lxcDestroy');
         $this->pve->shouldNotReceive('lxcAction');
 
@@ -599,7 +605,7 @@ class DeploymentRunnerTest extends TestCase
             app(ContainerManager::class)->action($d, 'stop');
             $this->fail('expected exception');
         } catch (DeployException $e) {
-            $this->assertStringContainsString("Tag 'proxapps-d{$d->id}'", $e->getMessage());
+            $this->assertStringContainsString("Tag 'pk95proxapps-d{$d->id}'", $e->getMessage());
         }
     }
 
@@ -609,18 +615,28 @@ class DeploymentRunnerTest extends TestCase
         $id = $d->id;
         $owned = fn (array $cfg) => ContainerManager::ownedConfig($cfg, $d);
 
-        $this->assertTrue($owned(['hostname' => 'adguard', 'tags' => "dns;proxapps;proxapps-d{$id}"]));
-        $this->assertTrue($owned(['hostname' => 'adguard', 'tags' => "PROXAPPS,proxapps-d{$id}"]));
+        $this->assertTrue($owned(['hostname' => 'adguard', 'tags' => "dns;pk95proxapps;pk95proxapps-d{$id}"]));
+        $this->assertTrue($owned(['hostname' => 'adguard', 'tags' => "PROXAPPS,pk95proxapps-d{$id}"]));
         // fallback: marker in the description (tags could not be completed)
-        $this->assertTrue($owned(['hostname' => 'adguard', 'tags' => 'proxapps',
+        $this->assertTrue($owned(['hostname' => 'adguard', 'tags' => 'pk95proxapps',
             'description' => "**AdGuard Home**\n\nAusgerollt mit ProxApps (Deployment #{$id}) am 08.11.2026"]));
-        $this->assertFalse($owned(['hostname' => 'adguard', 'tags' => 'proxapps',
+        $this->assertFalse($owned(['hostname' => 'adguard', 'tags' => 'pk95proxapps',
             'description' => "Ausgerollt mit ProxApps (Deployment #{$id}0)"]));
+        $this->assertFalse($owned(['hostname' => 'adguard', 'tags' => 'pk95proxapps']));
+        $this->assertFalse($owned(['hostname' => 'adguard', 'tags' => "pk95proxapps-d{$id}"]));
+        $this->assertFalse($owned(['hostname' => 'adguard', 'tags' => "pk95proxapps;pk95proxapps-d{$id}0"]));
+        $this->assertFalse($owned(['hostname' => 'other', 'tags' => "pk95proxapps;pk95proxapps-d{$id}"]));
+        $this->assertFalse($owned([]));
+
+        // containers created before 1.3 carry the old tags and stay ProxApps' own
+        $this->assertTrue($owned(['hostname' => 'adguard', 'tags' => "dns;proxapps;proxapps-d{$id}"]));
+        $this->assertTrue($owned(['hostname' => 'adguard', 'tags' => "proxapps;pk95proxapps-d{$id}"]));
+        $this->assertTrue($owned(['hostname' => 'adguard', 'tags' => 'proxapps',
+            'description' => "Ausgerollt mit ProxApps (Deployment #{$id}) am 08.11.2026"]));
         $this->assertFalse($owned(['hostname' => 'adguard', 'tags' => 'proxapps']));
-        $this->assertFalse($owned(['hostname' => 'adguard', 'tags' => "proxapps-d{$id}"]));
         $this->assertFalse($owned(['hostname' => 'adguard', 'tags' => "proxapps;proxapps-d{$id}0"]));
         $this->assertFalse($owned(['hostname' => 'other', 'tags' => "proxapps;proxapps-d{$id}"]));
-        $this->assertFalse($owned([]));
+        $this->assertFalse($owned(['hostname' => 'adguard', 'tags' => "proxapps-d{$id};pk95proxapps-d{$id}"]));
 
         $this->pve->shouldReceive('lxcConfig')->andThrow(new ProxmoxException('does not exist', 500));
         $this->assertFalse(ContainerManager::owned($this->pve, $d));
@@ -632,7 +648,7 @@ class DeploymentRunnerTest extends TestCase
         $queued = $this->deployment([], ['status' => 'queued']);
         $done = $this->deployment([], ['status' => 'success']);
 
-        Artisan::call('proxapps:recover');
+        Artisan::call('pk95proxapps:recover');
 
         $this->assertSame('failed', $running->fresh()->status);
         $this->assertSame('Abgebrochen: ProxApps wurde während des Ausrollens neu gestartet.', $running->fresh()->error);

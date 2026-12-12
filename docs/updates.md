@@ -10,7 +10,7 @@ ProxApps prüft das alle 6 Stunden. Mit **Jetzt prüfen** stößt du die Prüfun
 ## Ablauf pro Container
 
 1. **Prüfen:** Der Container läuft und trägt die ProxApps-Tags.
-2. **Snapshot** in Proxmox (`proxapps_upd_<Datum>`), wenn aktiviert.
+2. **Snapshot** in Proxmox (`pk95proxapps_upd_<Datum>`), wenn aktiviert.
 3. **Debian-Pakete:** `apt dist-upgrade`.
 4. **App-Update** über das `update.sh` der App. Einstellungen und Daten bleiben erhalten; bei AdGuard
    Home wird z. B. nur die Binärdatei getauscht.

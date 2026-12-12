@@ -21,7 +21,7 @@ class SettingsAndModelsTest extends TestCase
     {
         $this->assertSame(100, Settings::get('vmid_min'));
         $this->assertSame(999999, Settings::get('vmid_max'));
-        $this->assertSame('proxapps', Settings::get('default_tags'));
+        $this->assertSame('pk95proxapps', Settings::get('default_tags'));
         $this->assertSame('Europe/Berlin', Settings::get('timezone'));
         $this->assertTrue(Settings::get('apt_upgrade'));
         $this->assertFalse(Settings::get('destroy_on_failure'));
@@ -102,7 +102,7 @@ class SettingsAndModelsTest extends TestCase
         try {
             $key = new DeployerKey("$dir/ssh/id_ed25519");
             $pub = $key->publicKey();
-            $this->assertMatchesRegularExpression('~^ssh-ed25519 [A-Za-z0-9+/=]+ proxapps-deployer$~', $pub);
+            $this->assertMatchesRegularExpression('~^ssh-ed25519 [A-Za-z0-9+/=]+ pk95proxapps-deployer$~', $pub);
             $this->assertSame(0600, fileperms("$dir/ssh/id_ed25519") & 0777);
             $this->assertSame(0700, fileperms("$dir/ssh") & 0777);
 

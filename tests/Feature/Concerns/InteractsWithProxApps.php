@@ -23,7 +23,7 @@ trait InteractsWithProxApps
     protected function setUpProxApps(): void
     {
         $this->keyDir = sys_get_temp_dir().'/proxapps-ui-test-'.bin2hex(random_bytes(4));
-        config(['proxapps.ssh_key_path' => $this->keyDir.'/id_ed25519']);
+        config(['pk95proxapps.ssh_key_path' => $this->keyDir.'/id_ed25519']);
         // ping: nobody answers
         Process::fake(['*' => Process::result(exitCode: 1)]);
         Sleep::fake();

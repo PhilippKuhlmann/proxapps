@@ -15,17 +15,17 @@ class Core
 {
     public static function enabled(): bool
     {
-        return (bool) config('proxapps.core.enabled');
+        return (bool) config('pk95proxapps.core.enabled');
     }
 
     public static function url(): string
     {
-        return rtrim((string) config('proxapps.core.url'), '/');
+        return rtrim((string) config('pk95proxapps.core.url'), '/');
     }
 
     public static function token(): string
     {
-        return (string) config('proxapps.core.token');
+        return (string) config('pk95proxapps.core.token');
     }
 
     /**
@@ -80,7 +80,7 @@ class Core
         return [
             'id' => 'proxapps',
             'name' => 'PK95 ProxApps',
-            'version' => (string) config('proxapps.version'),
+            'version' => (string) config('pk95proxapps.version'),
             'protocol' => 1,
             'icon' => 'server',
             'menu' => [

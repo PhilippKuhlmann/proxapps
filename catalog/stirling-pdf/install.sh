@@ -5,6 +5,11 @@
 
 WEB_PORT="${WEB_PORT:-8080}"
 DIR=/opt/stirling-pdf
+# Settings file of a deployment from before 1.3: move it to the current name, the old name
+# stays as a link (run.sh and compose commands written back then keep working).
+if [[ -f "$DIR/proxapps.env" && ! -L "$DIR/proxapps.env" && ! -e "$DIR/pk95proxapps.env" ]]; then
+  mv "$DIR/proxapps.env" "$DIR/pk95proxapps.env" && ln -s pk95proxapps.env "$DIR/proxapps.env"
+fi
 login=$([[ "${LOGIN_ENABLED:-1}" == 1 ]] && echo 1 || echo 0)
 
 if [[ "$login" == 1 ]]; then
@@ -54,7 +59,7 @@ umask 077
     echo "SECURITY_ENABLELOGIN=false"
   fi
 } > "$DIR/stirling.env"
-printf 'WEB_PORT=%s\nLOGIN_ENABLED=%s\n' "$WEB_PORT" "$login" > "$DIR/proxapps.env"
+printf 'WEB_PORT=%s\nLOGIN_ENABLED=%s\n' "$WEB_PORT" "$login" > "$DIR/pk95proxapps.env"
 
 cat > "$DIR/docker-compose.yml" <<'YAML'
 # Written by ProxApps (catalog stirling-pdf). Settings and stored files live in /opt/stirling-pdf.
@@ -76,19 +81,19 @@ YAML
 
 cd "$DIR"
 echo "==> Lade das Image stirling-pdf:latest-fat (rund 2 GB)"
-docker compose --env-file proxapps.env pull -q
+docker compose --env-file pk95proxapps.env pull -q
 echo "==> Starte Stirling-PDF"
-docker compose --env-file proxapps.env up -d
+docker compose --env-file pk95proxapps.env up -d
 
 up() { local s; s="$(curl -sf --max-time 5 "http://127.0.0.1:${WEB_PORT}/api/v1/info/status" 2>/dev/null || true)"; [[ "$s" == *UP* ]]; }
 for _ in $(seq 1 120); do up && break; sleep 3; done
-up || { echo "Stirling-PDF antwortet nicht" >&2; docker compose --env-file proxapps.env logs --tail 40 >&2; exit 1; }
+up || { echo "Stirling-PDF antwortet nicht" >&2; docker compose --env-file pk95proxapps.env logs --tail 40 >&2; exit 1; }
 
 # The initial password only matters for the first start; afterwards it is changed in Stirling-PDF.
 sed -i '/^SECURITY_INITIALLOGIN_PASSWORD=/d' "$DIR/stirling.env"
 if [[ "$login" == 1 ]]; then
-  echo "PROXAPPS_VAR:LOGIN_USER=${ADMIN_USER}"
+  echo "PK95PROXAPPS_VAR:LOGIN_USER=${ADMIN_USER}"
 else
-  echo "PROXAPPS_VAR:LOGIN_USER="
+  echo "PK95PROXAPPS_VAR:LOGIN_USER="
 fi
 echo "==> Stirling-PDF $(docker inspect --format '{{index .Config.Labels "org.opencontainers.image.version"}}' stirling-pdf) läuft"

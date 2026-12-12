@@ -26,7 +26,7 @@ class Catalog
 
     public function dir(): string
     {
-        return $this->dir ?? (string) config('proxapps.catalog_dir', base_path('catalog'));
+        return $this->dir ?? (string) config('pk95proxapps.catalog_dir', base_path('catalog'));
     }
 
     /**

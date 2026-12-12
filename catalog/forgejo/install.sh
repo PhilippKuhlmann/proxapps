@@ -6,8 +6,13 @@
 WEB_PORT="${WEB_PORT:-3000}"
 SSH_PORT="${SSH_PORT:-2222}"
 DIR=/opt/forgejo
+# Settings file of a deployment from before 1.3: move it to the current name, the old name
+# stays as a link (run.sh and compose commands written back then keep working).
+if [[ -f "$DIR/proxapps.env" && ! -L "$DIR/proxapps.env" && ! -e "$DIR/pk95proxapps.env" ]]; then
+  mv "$DIR/proxapps.env" "$DIR/pk95proxapps.env" && ln -s pk95proxapps.env "$DIR/proxapps.env"
+fi
 TAG=17
-ROOT_URL="${ROOT_URL:-http://${PROXAPPS_IP}:${WEB_PORT}}"
+ROOT_URL="${ROOT_URL:-http://${PK95PROXAPPS_IP}:${WEB_PORT}}"
 ROOT_URL="${ROOT_URL%/}/"
 
 [[ "$ROOT_URL" =~ ^https?://([A-Za-z0-9.-]+)(:[0-9]+)?(/.*)?$ ]] || { echo "ROOT_URL ist keine gültige Adresse" >&2; exit 1; }
@@ -49,8 +54,8 @@ if [[ ! -f "$DIR/secrets.env" ]]; then
   printf 'FORGEJO__security__SECRET_KEY=%s\nFORGEJO__security__INTERNAL_TOKEN=%s\n' "$(rand 64)" "$(rand 96)" > "$DIR/secrets.env"
 fi
 # Keep an image tag that update.sh may have raised.
-if [[ -f "$DIR/proxapps.env" ]]; then
-  old="$(sed -n 's/^FORGEJO_TAG=//p' "$DIR/proxapps.env")"
+if [[ -f "$DIR/pk95proxapps.env" ]]; then
+  old="$(sed -n 's/^FORGEJO_TAG=//p' "$DIR/pk95proxapps.env")"
   TAG="${old:-$TAG}"
 fi
 registration=$([[ "${REGISTRATION:-0}" == 1 ]] && echo false || echo true)
@@ -70,7 +75,7 @@ umask 077
   echo "FORGEJO__service__DISABLE_REGISTRATION=${registration}"
   echo "FORGEJO__log__LEVEL=Warn"
 } > "$DIR/forgejo.env"
-printf 'FORGEJO_TAG=%s\nWEB_PORT=%s\nSSH_PORT=%s\n' "$TAG" "$WEB_PORT" "$SSH_PORT" > "$DIR/proxapps.env"
+printf 'FORGEJO_TAG=%s\nWEB_PORT=%s\nSSH_PORT=%s\n' "$TAG" "$WEB_PORT" "$SSH_PORT" > "$DIR/pk95proxapps.env"
 
 cat > "$DIR/docker-compose.yml" <<'YAML'
 # Written by ProxApps (catalog forgejo). Repositories, database and settings live in /opt/forgejo/data.
@@ -91,13 +96,13 @@ YAML
 
 cd "$DIR"
 echo "==> Lade das Image forgejo:${TAG}"
-docker compose --env-file proxapps.env pull -q
+docker compose --env-file pk95proxapps.env pull -q
 echo "==> Starte Forgejo"
-docker compose --env-file proxapps.env up -d
+docker compose --env-file pk95proxapps.env up -d
 
 up() { curl -sf -o /dev/null --max-time 3 "http://127.0.0.1:${WEB_PORT}/api/healthz"; }
 for _ in $(seq 1 100); do up && break; sleep 3; done
-up || { echo "Forgejo antwortet nicht" >&2; docker compose --env-file proxapps.env logs --tail 40 >&2; exit 1; }
+up || { echo "Forgejo antwortet nicht" >&2; docker compose --env-file pk95proxapps.env logs --tail 40 >&2; exit 1; }
 
 if docker exec -u git forgejo forgejo admin user list --admin 2>/dev/null | awk -v u="$ADMIN_USER" 'NR>1 && $2 == u {f=1} END {exit !f}'; then
   echo "==> Admin ${ADMIN_USER} gibt es schon"
@@ -106,5 +111,5 @@ else
   docker exec -u git forgejo forgejo admin user create --admin --username "$ADMIN_USER" \
     --password "$ADMIN_PASS" --email "$ADMIN_EMAIL" --must-change-password=false >/dev/null
 fi
-echo "PROXAPPS_VAR:ACCESS_URL=${ROOT_URL}"
+echo "PK95PROXAPPS_VAR:ACCESS_URL=${ROOT_URL}"
 echo "==> Forgejo $(docker inspect --format '{{index .Config.Labels "org.opencontainers.image.version"}}' forgejo) läuft"

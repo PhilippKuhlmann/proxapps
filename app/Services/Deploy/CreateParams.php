@@ -12,7 +12,7 @@ class CreateParams
     /**
      * @param  array<string, mixed>  $spec
      * @param  array<string, mixed>  $secrets
-     * @param  int|null  $deploymentId  adds the ownership markers (tag "proxapps-d{id}", "Deployment #{id}")
+     * @param  int|null  $deploymentId  adds the ownership markers (tag "pk95proxapps-d{id}", "Deployment #{id}")
      * @return array<string, mixed>
      */
     public static function build(array $spec, array $secrets, string $ostemplate, AppDefinition $app,
@@ -48,6 +48,10 @@ class CreateParams
         $candidates = array_merge(preg_split('~[;,\s]+~', (string) ($spec['tags'] ?? '')), $own, $app->tags);
         foreach ($candidates as $t) {
             $t = strtolower(trim((string) $t));
+            // Specs saved before 1.3 still list the old own tags; the container gets the current ones.
+            if ($t === ContainerManager::LEGACY_TAG || preg_match('~^'.ContainerManager::LEGACY_TAG.'-d\d+$~D', $t)) {
+                continue;
+            }
             if ($t !== '' && preg_match('~^[a-z0-9_][a-z0-9_\-+.]*$~D', $t) && ! in_array($t, $tags, true)) {
                 $tags[] = $t;
             }
@@ -68,7 +72,7 @@ class CreateParams
             'onboot' => (bool) ($spec['onboot'] ?? true),
             'tags' => implode(';', $tags),
             'ssh-public-keys' => implode("\n", $keys),
-            'description' => "**{$app->name}**\n\nAusgerollt mit ProxApps"
+            'description' => "**{$app->name}**\n\nAusgerollt mit PK95 ProxApps"
                 .($deploymentId !== null ? ' ('.ContainerManager::descriptionMarker($deploymentId).')' : '')
                 .' am '.gmdate('d.m.Y H:i')." UTC.\n",
             'start' => false,

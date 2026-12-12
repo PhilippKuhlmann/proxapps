@@ -17,7 +17,7 @@ class CoreModeTest extends FeatureTestCase
 
     private function coreMode(): void
     {
-        config(['proxapps.core' => ['enabled' => true, 'url' => 'http://core.test', 'token' => self::TOKEN]]);
+        config(['pk95proxapps.core' => ['enabled' => true, 'url' => 'http://core.test', 'token' => self::TOKEN]]);
     }
 
     /**
@@ -53,18 +53,18 @@ class CoreModeTest extends FeatureTestCase
 
     public function test_manifest_reports_the_release_version_from_the_image(): void
     {
-        // The image sets PROXAPPS_VERSION from the git tag (v2.3.4 → 2.3.4).
-        putenv('PROXAPPS_VERSION=2.3.4');
+        // The image sets PK95PROXAPPS_VERSION from the git tag (v2.3.4 → 2.3.4).
+        putenv('PK95PROXAPPS_VERSION=2.3.4');
         try {
-            $config = require config_path('proxapps.php');
+            $config = require config_path('pk95proxapps.php');
         } finally {
-            putenv('PROXAPPS_VERSION');
+            putenv('PK95PROXAPPS_VERSION');
         }
         $this->assertSame('2.3.4', $config['version']);
-        $this->assertSame('1.0.0', (require config_path('proxapps.php'))['version'], 'fallback without the variable');
+        $this->assertSame('1.0.0', (require config_path('pk95proxapps.php'))['version'], 'fallback without the variable');
 
         $this->coreMode();
-        config(['proxapps.version' => '2.3.4']);
+        config(['pk95proxapps.version' => '2.3.4']);
         $this->withToken(self::TOKEN)->getJson('/core/manifest')->assertOk()->assertJson(['version' => '2.3.4']);
     }
 

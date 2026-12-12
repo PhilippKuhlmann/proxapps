@@ -38,7 +38,7 @@ RUN composer dump-autoload --optimize --no-interaction --no-scripts \
 
 COPY docker/nginx.conf /etc/nginx/nginx.conf
 COPY docker/supervisord.conf /etc/supervisord.conf
-COPY docker/php.ini /usr/local/etc/php/conf.d/proxapps.ini
+COPY docker/php.ini /usr/local/etc/php/conf.d/pk95proxapps.ini
 RUN mkdir -p /run/nginx /var/lib/nginx/tmp && chown -R www-data:www-data /var/lib/nginx
 
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint
@@ -48,7 +48,7 @@ RUN chmod +x /usr/local/bin/entrypoint
 ARG VERSION=1.0.0
 LABEL org.opencontainers.image.version=$VERSION
 
-ENV PROXAPPS_VERSION=$VERSION \
+ENV PK95PROXAPPS_VERSION=$VERSION \
     APP_ENV=production \
     APP_DEBUG=false \
     LOG_CHANNEL=stderr \

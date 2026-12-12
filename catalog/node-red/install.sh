@@ -4,6 +4,11 @@
 
 WEB_PORT="${WEB_PORT:-1880}"
 DIR=/opt/node-red
+# Settings file of a deployment from before 1.3: move it to the current name, the old name
+# stays as a link (run.sh and compose commands written back then keep working).
+if [[ -f "$DIR/proxapps.env" && ! -L "$DIR/proxapps.env" && ! -e "$DIR/pk95proxapps.env" ]]; then
+  mv "$DIR/proxapps.env" "$DIR/pk95proxapps.env" && ln -s pk95proxapps.env "$DIR/proxapps.env"
+fi
 IMAGE=nodered/node-red:latest
 
 (( ${#ADMIN_PASS} >= 10 )) || { echo "ADMIN_PASS muss mindestens 10 Zeichen lang sein" >&2; exit 1; }
@@ -46,10 +51,10 @@ if [[ ! -f "$DIR/data/settings.js" ]]; then
   # Own minimal settings: admin login, encrypted credentials, everything else default.
   umask 027
   jq -n --arg user "$ADMIN_USER" --arg hash "$hash" --arg secret "$secret" \
-    '{user: $user, hash: $hash, secret: $secret}' > "$DIR/proxapps.json"
+    '{user: $user, hash: $hash, secret: $secret}' > "$DIR/pk95proxapps.json"
   cat > "$DIR/data/settings.js" <<'JS'
-// Written by ProxApps. Admin account and credential secret come from /data/proxapps.json.
-const p = require('/data/proxapps.json');
+// Written by PK95 ProxApps. Admin account and credential secret come from /data/pk95proxapps.json.
+const p = require('/data/pk95proxapps.json');
 module.exports = {
     flowFile: 'flows.json',
     credentialSecret: p.secret,
@@ -61,20 +66,20 @@ module.exports = {
     functionExternalModules: true,
 };
 JS
-  mv "$DIR/proxapps.json" "$DIR/data/proxapps.json"
-  chown 1000:1000 "$DIR/data/settings.js" "$DIR/data/proxapps.json"
-  chmod 0640 "$DIR/data/settings.js" "$DIR/data/proxapps.json"
+  mv "$DIR/pk95proxapps.json" "$DIR/data/pk95proxapps.json"
+  chown 1000:1000 "$DIR/data/settings.js" "$DIR/data/pk95proxapps.json"
+  chmod 0640 "$DIR/data/settings.js" "$DIR/data/pk95proxapps.json"
 else
   echo "==> settings.js existiert bereits, Admin-Konto bleibt unverändert"
 fi
-printf 'WEB_PORT=%s\n' "$WEB_PORT" > "$DIR/proxapps.env"
+printf 'WEB_PORT=%s\n' "$WEB_PORT" > "$DIR/pk95proxapps.env"
 
 # (Re)create the container from the current image; used by the update script, too.
 cat > "$DIR/run.sh" <<'RUN'
 #!/bin/bash
 set -euo pipefail
 cd /opt/node-red
-. ./proxapps.env
+. ./pk95proxapps.env
 docker rm -f node-red >/dev/null 2>&1 || true
 docker run -d --name node-red --restart unless-stopped -e TZ="$(cat /etc/timezone 2>/dev/null || echo UTC)" \
   -v /opt/node-red/data:/data -p "${WEB_PORT}:1880" nodered/node-red:latest >/dev/null

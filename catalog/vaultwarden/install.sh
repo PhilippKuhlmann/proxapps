@@ -6,6 +6,11 @@
 TLS_MODE="${TLS_MODE:-proxy}"
 WEB_PORT="${WEB_PORT:-8000}"
 DIR=/opt/vaultwarden
+# Settings file of a deployment from before 1.3: move it to the current name, the old name
+# stays as a link (run.sh and compose commands written back then keep working).
+if [[ -f "$DIR/proxapps.env" && ! -L "$DIR/proxapps.env" && ! -e "$DIR/pk95proxapps.env" ]]; then
+  mv "$DIR/proxapps.env" "$DIR/pk95proxapps.env" && ln -s pk95proxapps.env "$DIR/proxapps.env"
+fi
 IMAGE=vaultwarden/server:latest
 
 (( ${#ADMIN_TOKEN} >= 16 )) || { echo "ADMIN_TOKEN muss mindestens 16 Zeichen lang sein" >&2; exit 1; }
@@ -38,16 +43,16 @@ install -d -m 0700 "$DIR" "$DIR/data"
 if [[ "$TLS_MODE" == "self_signed" ]]; then
   scheme=https
   if [[ ! -f "$DIR/ssl/cert.pem" ]]; then
-    echo "==> Erzeuge ein selbstsigniertes Zertifikat (10 Jahre) für ${PROXAPPS_IP}"
+    echo "==> Erzeuge ein selbstsigniertes Zertifikat (10 Jahre) für ${PK95PROXAPPS_IP}"
     install -d -m 0700 "$DIR/ssl"
-    openssl req -x509 -newkey rsa:3072 -nodes -days 3650 -subj "/CN=${PROXAPPS_HOSTNAME}" \
-      -addext "subjectAltName=IP:${PROXAPPS_IP},DNS:${PROXAPPS_HOSTNAME}" \
+    openssl req -x509 -newkey rsa:3072 -nodes -days 3650 -subj "/CN=${PK95PROXAPPS_HOSTNAME}" \
+      -addext "subjectAltName=IP:${PK95PROXAPPS_IP},DNS:${PK95PROXAPPS_HOSTNAME}" \
       -keyout "$DIR/ssl/key.pem" -out "$DIR/ssl/cert.pem" 2>/dev/null
   fi
 else
   scheme=http
 fi
-local_url="${scheme}://${PROXAPPS_IP}:${WEB_PORT}"
+local_url="${scheme}://${PK95PROXAPPS_IP}:${WEB_PORT}"
 domain="${DOMAIN:-$local_url}"
 
 echo "==> Admin-Token als Argon2-Hash ablegen"
@@ -62,14 +67,14 @@ umask 077
     echo 'ROCKET_TLS={certs="/ssl/cert.pem",key="/ssl/key.pem"}'
   fi
 } > "$DIR/vaultwarden.env"
-printf 'WEB_PORT=%s\nSCHEME=%s\n' "$WEB_PORT" "$scheme" > "$DIR/proxapps.env"
+printf 'WEB_PORT=%s\nSCHEME=%s\n' "$WEB_PORT" "$scheme" > "$DIR/pk95proxapps.env"
 
 # (Re)create the container from the current image; used by the update script, too.
 cat > "$DIR/run.sh" <<'RUN'
 #!/bin/bash
 set -euo pipefail
 cd /opt/vaultwarden
-. ./proxapps.env
+. ./pk95proxapps.env
 docker rm -f vaultwarden >/dev/null 2>&1 || true
 args=(-d --name vaultwarden --restart unless-stopped --env-file vaultwarden.env
       -v /opt/vaultwarden/data:/data -p "${WEB_PORT}:80")
@@ -90,6 +95,6 @@ curl -ksf -o /dev/null --max-time 5 "${scheme}://127.0.0.1:${WEB_PORT}/alive" \
   || { echo "Vaultwarden antwortet nicht" >&2; docker logs --tail 30 vaultwarden >&2; exit 1; }
 
 echo "==> Vaultwarden $(docker exec vaultwarden /vaultwarden --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n1) läuft"
-echo "PROXAPPS_VAR:ACCESS_URL=${domain%/}/"
-echo "PROXAPPS_VAR:HEALTH_URL=${local_url}/alive"
-echo "PROXAPPS_VAR:UPSTREAM_URL=${local_url}"
+echo "PK95PROXAPPS_VAR:ACCESS_URL=${domain%/}/"
+echo "PK95PROXAPPS_VAR:HEALTH_URL=${local_url}/alive"
+echo "PK95PROXAPPS_VAR:UPSTREAM_URL=${local_url}"

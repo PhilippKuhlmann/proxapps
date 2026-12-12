@@ -14,7 +14,7 @@ use Illuminate\View\View;
 /**
  * First run: create the first account. Only reachable while no user exists.
  *
- * In Docker the entrypoint writes a one-time setup code (proxapps:setup-token) to
+ * In Docker the entrypoint writes a one-time setup code (pk95proxapps:setup-token) to
  * storage/app/private/setup.token and prints it in the container log; while that file
  * exists the code must be entered here, so nobody else on the network can claim the
  * admin account between "docker compose up" and the first login. Without the file
@@ -124,7 +124,7 @@ class SetupController extends Controller
         $validator->after(function ($validator) use ($token, $request) {
             if ($token !== null && ($token === ''
                 || ! hash_equals(static::normalizeToken($token), static::normalizeToken((string) $request->input('code'))))) {
-                $validator->errors()->add('code', 'Der Einrichtungscode stimmt nicht. Er steht im Container-Log (docker logs proxapps).');
+                $validator->errors()->add('code', 'Der Einrichtungscode stimmt nicht. Er steht im Container-Log (docker logs pk95-proxapps).');
             }
         });
 

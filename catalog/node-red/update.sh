@@ -2,9 +2,14 @@
 # Runs inside the container as root. Flows, credentials and nodes in /opt/node-red/data are kept.
 
 DIR=/opt/node-red
+# Settings file of a deployment from before 1.3: move it to the current name, the old name
+# stays as a link (run.sh and compose commands written back then keep working).
+if [[ -f "$DIR/proxapps.env" && ! -L "$DIR/proxapps.env" && ! -e "$DIR/pk95proxapps.env" ]]; then
+  mv "$DIR/proxapps.env" "$DIR/pk95proxapps.env" && ln -s pk95proxapps.env "$DIR/proxapps.env"
+fi
 IMAGE=nodered/node-red:latest
 [[ -x "$DIR/run.sh" ]] || { echo "Node-RED ist nicht unter $DIR eingerichtet" >&2; exit 1; }
-. "$DIR/proxapps.env"
+. "$DIR/pk95proxapps.env"
 
 version() { docker exec node-red node -p "require('/usr/src/node-red/node_modules/node-red/package.json').version" 2>/dev/null || true; }
 

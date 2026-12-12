@@ -107,7 +107,7 @@ class PagesTest extends FeatureTestCase
         $this->get('/connections/new')->assertOk()
             ->assertSee('Neue Proxmox-Verbindung')
             ->assertSee('Fingerabdruck abrufen')
-            ->assertSee('pveum role add ProxApps', false);
+            ->assertSee('pveum role add PK95ProxApps', false);
     }
 
     /**

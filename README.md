@@ -32,7 +32,7 @@ Teil von PK95 – läuft eigenständig oder unter [PK95 Core](https://github.com
   [docs/updates.md](docs/updates.md).
 - **Proxmox-Verbindungen** per API-Token mit festgepinntem TLS-Fingerabdruck. Optional beschränkt ein
   **Ressourcenpool** die Schreibrechte: [docs/proxmox-token.md](docs/proxmox-token.md).
-- **Sicherheitsnetz**: ProxApps startet, stoppt oder löscht nur Container, die den Tag `proxapps` *und*
+- **Sicherheitsnetz**: ProxApps startet, stoppt oder löscht nur Container, die den Tag `pk95proxapps` *und*
   den erwarteten Hostnamen tragen.
 - **Eigene Apps**: ein Ordner mit `app.yaml` und `install.sh` genügt:
   [docs/eigene-apps.md](docs/eigene-apps.md).
@@ -72,7 +72,7 @@ Oben läuft PK95 ProxApps unter PK95 Core, hier die eigene Weboberfläche ohne C
 3. Einen API-Token in Proxmox anlegen. Am sichersten mit eigenem Pool und minimalen Rechten, siehe
    [docs/proxmox-token.md](docs/proxmox-token.md).
 4. In Core links unter **PK95 ProxApps → Proxmox-Verbindungen** auf **Neu** klicken und eintragen:
-   **Adresse** (z. B. `https://192.0.2.2:8006`), **Token-ID** (z. B. `proxapps@pve!deploy`),
+   **Adresse** (z. B. `https://192.0.2.2:8006`), **Token-ID** (z. B. `pk95proxapps@pve!deploy`),
    **Token-Secret** und optional den **Ressourcenpool**. Unter **TLS-Zertifikat** „Fingerabdruck
    festpinnen“ wählen, **Fingerabdruck abrufen**, mit dem Zertifikat in Proxmox vergleichen und
    **Übernehmen**. Dann **Prüfen & anlegen**.
@@ -109,8 +109,8 @@ ProxApps hat eine eigene Weboberfläche mit Anmeldung und läuft auch ohne Core.
 ```yaml
 services:
   proxapps:
-    image: ghcr.io/philippkuhlmann/pk95-proxapps:1.1.1
-    container_name: proxapps
+    image: ghcr.io/philippkuhlmann/pk95-proxapps:1.3.0
+    container_name: pk95-proxapps
     restart: unless-stopped
     ports:
       - "8080:8080"
@@ -160,7 +160,7 @@ Volume-Namen den Projektnamen voran (`docker volume ls` zeigt ihn), z. B.:
 ```bash
 docker compose stop
 docker run --rm -v proxapps_proxapps-storage:/data -v "$PWD":/backup alpine \
-  tar czf /backup/proxapps-storage.tar.gz -C /data .
+  tar czf /backup/pk95proxapps-storage.tar.gz -C /data .
 docker compose start
 ```
 
@@ -174,7 +174,7 @@ Weitere Umgebungsvariablen (alle optional):
 | `TZ` | – | Zeitzone, z. B. `Europe/Berlin` |
 | `SESSION_SECURE_COOKIE` | – | `true` hinter einem Reverse-Proxy mit TLS |
 | `TRUSTED_PROXIES` | leer | IPs der Reverse-Proxys (kommagetrennt), deren `X-Forwarded-*`-Header gelten |
-| `PROXAPPS_CATALOG` | mitgelieferter Katalog | Pfad zu einem eigenen Katalog, siehe [docs/eigene-apps.md](docs/eigene-apps.md) |
+| `PK95PROXAPPS_CATALOG` | mitgelieferter Katalog | Pfad zu einem eigenen Katalog, siehe [docs/eigene-apps.md](docs/eigene-apps.md) |
 | `APP_KEY` | aus `app.key` im Volume | Anwendungsschlüssel; nur setzen, wenn du ihn selbst verwaltest |
 
 Die Variablen `PK95_CORE_MODE`, `PK95_CORE_URL` und `PK95_CORE_TOKEN` setzt PK95 Core selbst; im

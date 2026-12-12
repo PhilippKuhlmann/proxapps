@@ -24,7 +24,7 @@ class UpdateCheckerTest extends TestCase
         $d->forceFill(['result' => ['container_created' => true, 'host_keys' => ['FP1']]])->save();
 
         $pve = Mockery::mock(ProxmoxClient::class);
-        $pve->shouldReceive('lxcConfig')->andReturn(['hostname' => 'adguard', 'tags' => "proxapps;proxapps-d{$d->id}"]);
+        $pve->shouldReceive('lxcConfig')->andReturn(['hostname' => 'adguard', 'tags' => "pk95proxapps;pk95proxapps-d{$d->id}"]);
         $pve->shouldReceive('lxcStatus')->andReturn(['status' => 'running']);
         $this->app->instance(ClientFactory::class, new class($pve) extends ClientFactory
         {
@@ -41,8 +41,8 @@ class UpdateCheckerTest extends TestCase
             ->andReturn(Mockery::mock(SSH2::class)->shouldIgnoreMissing());
         $ssh->shouldReceive('runScript')->once()->andReturnUsing(function ($c, string $script, array $env, callable $onLine) {
             $this->assertStringContainsString('AdGuardHome --version', $script);
-            $onLine('PROXAPPS_OS_UPDATES=7');
-            $onLine('PROXAPPS_APP_VERSION=v0.107.79');
+            $onLine('PK95PROXAPPS_OS_UPDATES=7');
+            $onLine('PK95PROXAPPS_APP_VERSION=v0.107.79');
 
             return 0;
         });
@@ -66,7 +66,7 @@ class UpdateCheckerTest extends TestCase
         $d = Deployment::factory()->succeeded()->create();
         $d->forceFill(['result' => ['container_created' => true]])->save();
         $pve = Mockery::mock(ProxmoxClient::class);
-        $pve->shouldReceive('lxcConfig')->andReturn(['hostname' => 'adguard', 'tags' => "proxapps;proxapps-d{$d->id}"]);
+        $pve->shouldReceive('lxcConfig')->andReturn(['hostname' => 'adguard', 'tags' => "pk95proxapps;pk95proxapps-d{$d->id}"]);
         $pve->shouldReceive('lxcStatus')->andReturn(['status' => 'stopped']);
         $this->app->instance(ClientFactory::class, new class($pve) extends ClientFactory
         {

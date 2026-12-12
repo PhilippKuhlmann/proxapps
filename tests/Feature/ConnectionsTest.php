@@ -59,7 +59,7 @@ class ConnectionsTest extends FeatureTestCase
             ->set('token_id', 'root')
             ->call('save')
             ->assertHasErrors(['name', 'url', 'token_id', 'token_secret', 'fingerprint'])
-            ->assertSee('Format: benutzer@realm!tokenname, z. B. proxapps@pve!deploy')
+            ->assertSee('Format: benutzer@realm!tokenname, z. B. pk95proxapps@pve!deploy')
             ->assertSee('Bitte den SHA-256-Fingerabdruck abrufen und bestätigen.');
 
         $this->assertSame(0, Connection::query()->count());
